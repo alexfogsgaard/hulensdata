@@ -141,7 +141,6 @@ body::after {
   border-radius: 0;
   font-family: var(--font-body);
   font-size: 0.82rem;
-  outline: none;
   cursor: pointer;
 }
 
@@ -688,7 +687,6 @@ a.company-name, a.partner-chip { text-decoration: none; color: inherit; }
   min-width: 0;
   background: none;
   border: none;
-  outline: none;
   color: var(--text);
   font-family: var(--font-body);
   font-size: 0.8rem;

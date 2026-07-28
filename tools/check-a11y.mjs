@@ -81,6 +81,37 @@ for (const file of files) {
 
 const css = readFileSync(`${root}/css/style.css`, 'utf8');
 if (!/:focus-visible\s*\{[^}]*outline:/s.test(css)) report.blocker('A11Y_FOCUS', 'Global synlig fokusmarkering mangler', 'css/style.css');
+
+// Den globale :focus-visible-regel har lav specificitet (0,1,0). En hvilken som helst
+// selektor med en klasse og et element slår den ihjel med `outline: none`, uden at
+// kontrollen ovenfor opdager det. Kræv derfor en :focus-visible-erstatning på samme
+// selektor, hver gang fokusringen slås fra.
+const cssRules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  .map((rule) => ({ selectors: rule[1].split(','), decls: rule[2] }));
+const focusBase = (selector) =>
+  selector.replace(/::?(focus-visible|focus-within|focus|hover|active)\b/g, '').replace(/\s+/g, ' ').trim();
+
+const restoredFocus = new Set();
+for (const { selectors, decls } of cssRules) {
+  if (!/outline\s*:\s*(?!none\b|0\b)\S/.test(decls)) continue;
+  for (const selector of selectors) {
+    if (!/:focus/.test(selector)) continue;
+    const base = focusBase(selector);
+    if (base) restoredFocus.add(base);
+  }
+}
+for (const { selectors, decls } of cssRules) {
+  if (!/outline\s*:\s*(none|0)(\s*!important)?\s*(;|$)/m.test(decls)) continue;
+  for (const selector of selectors) {
+    const trimmed = selector.trim();
+    if (!trimmed || restoredFocus.has(focusBase(trimmed))) continue;
+    report.blocker(
+      'A11Y_FOCUS_KILLED',
+      `"${trimmed}" slår fokusringen fra uden en :focus-visible-erstatning på samme selektor`,
+      'css/style.css',
+    );
+  }
+}
 if (!/@media\s*\(prefers-reduced-motion:\s*reduce\)/i.test(css)) report.blocker('A11Y_REDUCED_MOTION', 'Reduced-motion-regel mangler', 'css/style.css');
 
 const layout = readFileSync(`${root}/js/layout.js`, 'utf8');
