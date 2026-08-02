@@ -1,6 +1,6 @@
 # Uafhængig CI
 
-`.github/workflows/ci.yml` kører projektets fulde `npm run verify` på pushes, pull requests mod `main` og manuelle runs. Workflowet er uafhængigt af Netlify: det bygger og validerer, men publicerer eller deployer aldrig.
+`.github/workflows/ci.yml` kører projektets fulde `npm run verify` på pushes til `main`, pull requests mod `main` og manuelle runs. Workflowet er uafhængigt af Netlify: det bygger og validerer, men publicerer eller deployer aldrig. Pushes til arbejdsbranches starter ikke et ekstra Actions-run; PR-eventet er branchens merge-gate.
 
 ## Kontrakt
 
@@ -8,8 +8,8 @@
 - `npm ci` installerer udelukkende `package-lock.json`. npm-cachen indeholder downloadede pakker, ikke `node_modules`, og kan derfor ikke erstatte eller skjule en fejlet installation.
 - Workflowet bruger kun `contents: read`, ingen secrets og ingen private redaktionelle filer. `editorial-private/` skal være fraværende i checkoutet, og alle redaktionelle tests skal bruge syntetiske fixtures.
 - `npm run verify` skal afslutte med exit code 0. Enhver fejlet deltest gør jobbet rødt; der bruges ikke `continue-on-error`.
-- Efter build kræver `git diff --exit-code`, at ingen trackede filer er ændret. Trykpressens genererede output er derfor konsekvent ignorerede buildartefakter.
-- Actions er pinnet til fulde commit-SHA'er. Samtidige push-/PR-runs for samme branch deler concurrency-gruppe, så kun det nyeste fortsætter.
+- Efter build kræver `git diff --exit-code`, at ingen trackede filer er ændret. Trykpressens ignorerede buildartefakter dækkes af build-, link-, SEO- og a11y-valideringen, men `git diff` er ikke i sig selv et bytebevis for dem.
+- Actions er pinnet til fulde commit-SHA'er. Gentagne runs for samme PR-branch eller `main` deler concurrency-gruppe, så kun det nyeste fortsætter.
 
 ## Merge-gate
 

@@ -12,8 +12,8 @@ on:
 permissions:
   contents: read
 
-# Push og pull_request for samme branch deler gruppe. Det nyeste run overtager,
-# så hurtige pushes og det parallelle PR-event ikke bruger runner-tid dobbelt.
+# Gentagne runs for samme PR-branch eller main deler gruppe. Det nyeste run
+# overtager, så forældede kørsler ikke bruger runner-tid.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
