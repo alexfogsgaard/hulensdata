@@ -1,0 +1,71 @@
+{
+  "hostileText": "<script>alert(\"x\")</script> ' &",
+  "companyCardKnown": {
+    "name": "<script>alert(\"x\")</script> ' &",
+    "company": {
+      "cvr_nummer": "12/34 ?&"
+    },
+    "deals": [
+      {
+        "season": 11,
+        "episode": 4,
+        "received": 450000,
+        "investorList": [
+          "<script>alert(\"x\")</script> ' &"
+        ],
+        "category": "<script>alert(\"x\")</script> ' &",
+        "status": "<script>alert(\"x\")</script> ' &"
+      }
+    ]
+  },
+  "companyCardNull": {
+    "name": "Uoplyst virksomhed",
+    "company": {
+      "cvr_nummer": null
+    },
+    "deals": [
+      {
+        "season": 11,
+        "episode": null,
+        "received": null,
+        "investorList": [],
+        "category": null,
+        "status": null
+      }
+    ]
+  },
+  "investorCard": {
+    "latestSeason": 11,
+    "investor": {
+      "name": "<script>alert(\"x\")</script> ' &",
+      "status": "aktiv",
+      "panelSeasons": [
+        10,
+        11
+      ],
+      "deals": 2,
+      "received": 750000,
+      "largest": {
+        "name": "<script>alert(\"x\")</script> ' &",
+        "received": 500000
+      }
+    }
+  },
+  "homepageEvent": {
+    "event": {
+      "event_type": "other",
+      "event_date": "2026-07-22",
+      "date_precision": "day",
+      "title": "<script>alert(\"x\")</script> ' &",
+      "sources": []
+    },
+    "company": {
+      "name": "<script>alert(\"x\")</script> ' &"
+    }
+  },
+  "editorialStat": {
+    "label": "<script>alert(\"x\")</script> ' &",
+    "value": "<script>alert(\"x\")</script> ' &",
+    "note": "<script>alert(\"x\")</script> ' &"
+  }
+}
