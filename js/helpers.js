@@ -137,6 +137,8 @@ function buildInvestorProfile(m, allDeals) {
   };
 }
 
+const RELATED_COMPANIES_EXPLANATION = 'Relaterede virksomheder deler mindst én registreret investor i TV-aftalerne.';
+
 // Profildata for én virksomhed — kapitalhistorik, investornetværk og sæsonkontekst
 function buildCompanyProfile(name, allDeals) {
   const dealList = allDeals.filter(d => d.name === name);

@@ -491,6 +491,10 @@ a:hover { color: #62211c; }
 .entity-index-letter small { color: var(--muted); font-size: .72rem; font-weight: 400; }
 .entity-card { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, .8fr) auto; gap: var(--space-5); align-items: center; min-height: 112px; color: var(--text); padding: 18px 4px; border-bottom: 1px solid var(--border); text-decoration: none; }
 .entity-card:hover { background: rgba(255, 253, 248, .65); }
+article.entity-card { position: relative; }
+article.entity-card .entity-card-main::after { position: absolute; z-index: 1; inset: 0; content: ''; }
+article.entity-card .entity-card-meta a { position: relative; z-index: 2; }
+article.entity-card:has(.entity-card-main:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
 .entity-card-main, .entity-card-meta { display: flex; flex-direction: column; }
 .entity-card-kicker { color: var(--muted); font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; }
 .entity-card-main strong { font-family: var(--font-display); font-size: 1.35rem; }
