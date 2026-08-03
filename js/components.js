@@ -8,6 +8,14 @@
 
 // Deal-række (deals-tabellen) — returnerer <tr>-markup for ét deal.
 // Virksomhedsnavne er ægte links til de trykte bind (crawlbar intern graf).
+function renderCvrLink(cvrNummer, includePrefix = false) {
+  const cvr = String(cvrNummer ?? '').trim();
+  if (!cvr) return '';
+  const label = `${includePrefix ? 'CVR ' : ''}${esc(cvr)}`;
+  const href = `https://datacvr.virk.dk/enhed/virksomhed/${encodeURIComponent(cvr)}`;
+  return `<a href="${esc(href)}" target="_blank" rel="noopener">${label}</a>`;
+}
+
 function renderDealRow(d) {
   return `
     <tr>
@@ -24,8 +32,8 @@ function renderDealRow(d) {
     </tr>`;
 }
 
-// Virksomhedskort i det redaktionelle register. Deals er kronologiske,
-// og hele kortet er et direkte link til den statiske virksomhedsprofil.
+// Virksomhedskort i det redaktionelle register. Deals er kronologiske.
+// Profillink og eksternt CVR-link holdes adskilt, så markup ikke får indlejrede links.
 function renderCompanyCard(name, deals) {
   const latest = deals[deals.length - 1];
   const hasDeal = deals.some(d => d.received);
@@ -34,21 +42,21 @@ function renderCompanyCard(name, deals) {
   const statusRaw = (latest.status || '').toLowerCase();
   const company = typeof COMPANIES !== 'undefined' ? COMPANIES[name] : null;
   return `
-    <a class="entity-card" href="${companyUrl(name)}">
-      <span class="entity-card-main">
+    <article class="entity-card">
+      <a class="entity-card-main company-name" href="${companyUrl(name)}">
         <span class="entity-card-kicker">${esc(latest.category || 'Kategori ikke dokumenteret')}</span>
         <strong>${esc(name)}</strong>
         <span class="entity-card-summary">${hasDeal
           ? `${fmt(totalReceived)} på TV · ${esc(investors.join(', '))}`
           : 'Pitchede uden aftale'}</span>
-      </span>
+      </a>
       <span class="entity-card-meta">
         <span>${deals.map(d => `S${d.season}${d.episode == null ? '' : ` · Afsnit ${d.episode}`}`).join(' / ')}</span>
         <span class="status-label status-${esc(statusRaw) || 'ukendt'}">${latest.status ? esc(latest.status) : 'Ukendt status'}</span>
-        <span>${company && company.cvr_nummer ? `CVR ${esc(company.cvr_nummer)}` : 'CVR ikke dokumenteret'}</span>
+        <span>${company && company.cvr_nummer ? renderCvrLink(company.cvr_nummer, true) : 'CVR ikke dokumenteret'}</span>
       </span>
       <span class="entity-card-action" aria-hidden="true">Se virksomhed →</span>
-    </a>`;
+    </article>`;
 }
 
 // Investorprofil med panelhistorik, sæsonfordeling og registrerede TV-aftaler.
@@ -203,7 +211,7 @@ function renderCompanyProfile(p) {
         <div class="profile-status-row">
           <span class="status-label status-${esc(status)}">${statusLabel}</span>
           <span>${esc(company.category || 'Kategori ikke dokumenteret')}</span>
-          <span class="num">${company.cvr_nummer ? `CVR ${esc(company.cvr_nummer)}` : 'CVR ikke dokumenteret'}</span>
+          <span class="num">${company.cvr_nummer ? renderCvrLink(company.cvr_nummer, true) : 'CVR ikke dokumenteret'}</span>
         </div>
         ${p.revised ? `<p class="revision-note">Senest revideret ${p.revised.split('-').reverse().join('.')} · ${p.allSources.length} kilder knyttet til sagen</p>` : `<p class="revision-note">Ingen efterlivsrevision dokumenteret · ${p.allSources.length} kilder knyttet til sagen</p>`}
       </header>
@@ -221,7 +229,7 @@ function renderCompanyProfile(p) {
           <div><dt>Navn</dt><dd>${esc(p.name)}</dd></div>
           <div><dt>Status</dt><dd>${statusLabel}</dd></div>
           <div><dt>Kategori</dt><dd class="${company.category ? '' : 'unknown'}">${esc(company.category || 'Ikke dokumenteret')}</dd></div>
-          <div><dt>CVR</dt><dd class="num ${company.cvr_nummer ? '' : 'unknown'}">${esc(company.cvr_nummer || 'Ikke dokumenteret')}</dd></div>
+          <div><dt>CVR</dt><dd class="num ${company.cvr_nummer ? '' : 'unknown'}">${company.cvr_nummer ? renderCvrLink(company.cvr_nummer) : 'Ikke dokumenteret'}</dd></div>
           <div><dt>Optrædener</dt><dd class="num">${p.dealList.length}</dd></div>
           <div><dt>Dokumenterede efterlivshændelser</dt><dd class="num">${p.events.length}</dd></div>
         </dl>
@@ -247,7 +255,7 @@ function renderCompanyProfile(p) {
           <div><h3>Alle kilder i sagen</h3>${p.allSources.length ? renderSourceList(p.allSources) : '<p class="empty-value">Ingen særskilte kilder er knyttet til sagen endnu.</p>'}</div>
           <div class="relation-groups">
             <div><h3>Investorer</h3><div class="text-links">${investorLinks}</div></div>
-            <div><h3>Relaterede virksomheder</h3><div class="text-links">${relatedLinks}</div></div>
+            <div><h3>Relaterede virksomheder</h3><p class="context-note">${esc(RELATED_COMPANIES_EXPLANATION)}</p><div class="text-links">${relatedLinks}</div></div>
             <div><h3>Registre</h3><div class="text-links">${registerLinks}</div></div>
           </div>
         </div>
