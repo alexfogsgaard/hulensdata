@@ -32,12 +32,53 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
-# `publish = "."` gør hele repoet til deployflade, så intern udviklerdokumentation
-# under /docs/ er offentligt hentbar. Den skal ikke indekseres. X-Robots-Tag er det
-# eneste virkemiddel for filer uden HTML-head. Bevidst IKKE kombineret med en
-# Disallow i robots.txt: en crawler skal kunne hente filen for at se noindex —
-# blokeres hentningen, kan URL'en forblive indekseret uden indhold.
+# `publish = "."` gør hele repoet til deployflade, så interne værktøjer,
+# testfixtures, skemaer og projektdokumentation er offentligt hentbare. De skal
+# ikke indekseres. X-Robots-Tag er det eneste virkemiddel for filer uden
+# HTML-head. Bevidst IKKE kombineret med en Disallow i robots.txt: en crawler
+# skal kunne hente filen for at se noindex — blokeres hentningen, kan URL'en
+# forblive indekseret uden indhold.
 [[headers]]
   for = "/docs/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/tools/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/test/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/schemas/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/AGENTS.md"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/CLAUDE.md"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/PRODUCT.md"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/package.json"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/package-lock.json"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"

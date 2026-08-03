@@ -4,6 +4,7 @@
   "scripts": {
     "check:syntax": "node tools/check-syntax.mjs",
     "test:components": "node tools/test-components.mjs",
+    "check:internal-surface": "node tools/check-internal-surface.mjs",
     "test:pagination": "node tools/test-pagination.mjs",
     "test:data-loading": "node tools/test-data-loading.mjs",
     "prepare:data": "node tools/tryk.mjs --data-only",
@@ -17,6 +18,6 @@
     "test:validation-guards": "node tools/test-validation-guards.mjs",
     "test:phase-4a": "node tools/test-phase-4a.mjs",
     "verify:editorial": "node tools/validate-editorial.mjs",
-    "verify": "npm run check:syntax && npm run test:components && npm run test:pagination && npm run test:data-loading && npm run prepare:data && npm run validate:data && npm run build && npm run validate:build && npm run check:expected-routes && npm run check:links && npm run check:seo && npm run check:a11y && npm run test:validation-guards && npm run test:phase-4a"
+    "verify": "npm run check:syntax && npm run test:components && npm run check:internal-surface && npm run test:pagination && npm run test:data-loading && npm run prepare:data && npm run validate:data && npm run build && npm run validate:build && npm run check:expected-routes && npm run check:links && npm run check:seo && npm run check:a11y && npm run test:validation-guards && npm run test:phase-4a"
   }
 }
