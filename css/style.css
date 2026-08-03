@@ -1,779 +1,26 @@
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   hulensdata.dk â€” Global Stylesheet
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* =============================================================================
+   hulensdata.dk — global stylesheet
+   =============================================================================
+   Filen har ét kanonisk tokenlag (herunder) og to regelafsnit:
+
+     1. FUNDAMENT — reset, basistypografi, tabeller, sæsonstribe og søgefelt.
+        Hver regel her er verificeret load-bearing: den vinder kaskaden for
+        mindst én egenskab på mindst én aktiv side.
+     2. REDAKTIONELT DATAARKIV — det gældende udtryk. Vinder over fundamentet,
+        hvor begge afsnit erklærer samme egenskab.
+
+   Designretning, principper og begrundelser hører til i vaultens
+   design-system.md. Denne fil er den tekniske implementation — ikke
+   designdokumentationen og ikke et arkiv over forladte retninger.
+   ============================================================================= */
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-:root {
-  /* Historisk tokenlag fra 2026-07-13. De gældende fase-1-tokens længere
-     nede overtager farverne; afstande og typografi genbruges fortsat. */
-  --bg:         #eae2cf;   /* magasinpapir */
-  --surface:    #f4eedd;
-  --surface2:   #e0d6bd;   /* indsunkne felter, tryk */
-  --border:     rgba(35,28,16,0.28);   /* blæk-hairline */
-  --gold:       #8a6a28;   /* messing — accent */
-  --gold-light: #6d5116;   /* stærk emfase = mørkere messing (vi er på papir) */
-  --text:       #231c10;   /* jerngallus-blæk */
-  --muted:      #6e6452;   /* blyant */
-  --red:        #9c3421;   /* seglrød */
-  --green:      #48684b;   /* arkivgrøn */
-  --stempel:    #9c3421;
-  --radius:     0px;       /* skårne kanter — genstand, ikke software */
-
-  /* Spacing-skala — brug disse i alt nyt CSS */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 40px;
-
-  /* Typografisk skala — Fraunces (arkivets stemme), Archivo (registret) */
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-body: 'Archivo', 'Helvetica Neue', sans-serif;
-  --text-xs:   0.62rem;  /* labels, badges */
-  --text-sm:   0.72rem;  /* metadata */
-  --text-base: 0.84rem;  /* brødtekst, tabeller */
-  --text-lg:   1.1rem;   /* kort-titler */
-  --text-xl:   1.4rem;   /* nøgletal */
-}
-
-/* Tal i tabeller/statistik: ens cifferbredde så kolonner flugter */
-.num { font-variant-numeric: tabular-nums; }
-
-html { scroll-behavior: smooth; }
-
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-body);
-  font-weight: 400;
-  line-height: 1.6;
-  min-height: 100vh;
-}
-
-/* Papirkorn — taktilitet uden kitsch: ren SVG-støj, næsten usynlig */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0.05;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23k)'/%3E%3C/svg%3E");
-}
-
-::selection { background: var(--stempel); color: var(--surface); }
-:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-
-/* â”€â”€ SCROLLBAR â”€â”€ */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--muted); }
-
-/* â”€â”€ SHARED NAV â”€â”€ */
-.site-header {
-  padding: 24px 40px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.site-header .wordmark {
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--muted);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.site-header .wordmark span { color: var(--gold); }
-
-.site-nav {
-  display: flex;
-  gap: 4px;
-}
-
-.site-nav a {
-  color: var(--muted);
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 8px 14px;
-  border-radius: 0;
-  text-decoration: none;
-  transition: color 0.2s, background 0.2s;
-}
-
-.site-nav a:hover,
-.site-nav a.active {
-  color: var(--gold);
-  background: rgba(138,106,40,0.08);
-}
-
-/* â”€â”€ FILTERS â”€â”€ */
-.filters {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 28px;
-  align-items: center;
-}
-
-.filters label {
-  font-size: 0.75rem;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-}
-
-.filters select,
-.filters input {
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  color: var(--text);
-  padding: 7px 12px;
-  border-radius: 0;
-  font-family: var(--font-body);
-  font-size: 0.82rem;
-  cursor: pointer;
-}
-
-.filters select:focus,
-.filters input:focus { border-color: var(--gold); }
-
-/* â”€â”€ TABLE â”€â”€ */
-.table-wrap {
-  overflow-x: auto;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-}
-
-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-
-thead tr { background: var(--surface); border-bottom: 1px solid var(--border); }
-
-thead th {
-  padding: 12px 16px;
-  text-align: left;
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  user-select: none;
-}
-
-thead th:hover { color: var(--gold); }
-thead th .sort-icon { margin-left: 4px; opacity: 0.4; }
-thead th.sorted .sort-icon { opacity: 1; color: var(--gold); }
-
-tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
-tbody tr:last-child { border-bottom: none; }
-tbody tr:hover { background: var(--surface2); }
-
-td { padding: 11px 16px; vertical-align: middle; white-space: nowrap; }
-
-/* â”€â”€ BADGES â”€â”€ */
-.season-badge {
-  display: inline-block;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 0;
-  font-size: 0.68rem;
-  padding: 2px 7px;
-  color: var(--muted);
-}
-
-.tag {
-  display: inline-block;
-  background: rgba(138,106,40,0.12);
-  border: 1px solid rgba(138,106,40,0.25);
-  color: var(--gold-light);
-  border-radius: 0;
-  font-size: 0.68rem;
-  padding: 2px 7px;
-}
-
-.val-up   { color: var(--green); }
-.val-down { color: var(--red); }
-
-/* â”€â”€ CARDS â”€â”€ */
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 24px;
-  transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
-}
-
-.card:hover {
-  border-color: var(--gold);
-  transform: translateY(-2px);
-  box-shadow: 3px 3px 0 rgba(35,28,16,0.10);
-}
-
-/* â”€â”€ PAGE LAYOUT â”€â”€ */
-.page-main {
-  padding: 40px;
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-.page-title {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin-bottom: 24px;
-}
-
-.page-title span { color: var(--gold); }
-
-/* â”€â”€ BACK BUTTON â”€â”€ */
-.back-btn {
-  background: none;
-  border: 1px solid var(--border);
-  color: var(--muted);
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-  padding: 8px 16px;
-  border-radius: 0;
-  cursor: pointer;
-  margin-bottom: 32px;
-  display: inline-block;
-  text-decoration: none;
-  transition: border-color 0.2s, color 0.2s;
-}
-
-.back-btn:hover { border-color: var(--gold); color: var(--gold); }
-
-/* LOAD ERROR */
-.load-error {
-  background: rgba(156,52,33,0.07);
-  border: 1px solid rgba(156,52,33,0.45);
-  color: var(--text);
-  border-radius: var(--radius);
-  padding: 16px 20px;
-  margin-bottom: 28px;
-  font-size: 0.85rem;
-}
-
-.load-error strong { color: var(--red); font-weight: 500; }
-
-/* â”€â”€ EMPTY STATE â”€â”€ */
-.empty {
-  text-align: center;
-  padding: 60px 20px;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-/* â”€â”€ TABLE COUNT â”€â”€ */
-.table-count {
-  margin-top: 12px;
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-
-/* â”€â”€ STAT PILLS (header) â”€â”€ */
-.header-stats { display: flex; gap: 32px; flex-wrap: wrap; }
-
-.stat-pill { text-align: right; }
-.stat-pill .val {
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: var(--gold);
-}
-.stat-pill .lbl {
-  font-size: 0.7rem;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-/* â”€â”€ INVESTOR CARDS â”€â”€ */
-.investor-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
-}
-
-.investor-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 24px;
-  cursor: pointer;
-  transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
-  position: relative;
-  overflow: hidden;
-}
-
-.investor-card:hover {
-  border-color: var(--gold);
-  transform: translateY(-2px);
-  box-shadow: 3px 3px 0 rgba(35,28,16,0.10);
-}
-
-.investor-card--active {
-  border-color: rgba(138,106,40,0.4);
-  background: linear-gradient(135deg, rgba(138,106,40,0.06) 0%, var(--surface) 60%);
-}
-
-.active-lion-badge {
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--gold);
-  margin-bottom: 10px;
-  font-weight: 500;
-}
-
-.active-lion-badge.guest { color: var(--muted); }
-
-.inv-name {
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  font-weight: 700;
-  margin-bottom: 16px;
-  padding-right: 24px;
-}
-
-.inv-stat {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.8rem;
-}
-
-.inv-stat:last-of-type { border-bottom: none; }
-.inv-stat .k { color: var(--muted); }
-.inv-stat .v { font-weight: 500; color: var(--gold-light); }
-
-.investor-section-header {
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--text);
-  padding: 8px 0 16px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 16px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.inv-section-count {
-  font-family: var(--font-body);
-  font-size: 0.72rem;
-  background: rgba(138,106,40,0.12);
-  border: 1px solid rgba(138,106,40,0.2);
-  color: var(--gold);
-  border-radius: 0;
-  padding: 2px 10px;
-  font-weight: 400;
-}
-
-.investor-subgrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
-  margin-bottom: 24px;
-  align-items: start; /* kun det udfoldede kort vokser — naboer strækkes ikke */
-}
-
-/* â”€â”€ COMPANY CARDS â”€â”€ */
-.co-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 16px;
-}
-
-.co-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 22px;
-  cursor: pointer;
-  transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
-  position: relative;
-}
-
-.co-card:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 3px 3px 0 rgba(35,28,16,0.10); }
-
-.co-card-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; padding-right: 24px; }
-
-.co-status-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
-.co-status-dot.aktiv   { background: var(--green); box-shadow: 0 0 6px rgba(94,201,138,0.5); }
-.co-status-dot.inaktiv { background: var(--red); }
-.co-status-dot.ukendt  { background: var(--muted); }
-
-.co-name { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; line-height: 1.2; }
-
-.co-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-
-.co-badge { font-size: 0.68rem; padding: 2px 8px; border-radius: 0; border: 1px solid var(--border); color: var(--muted); }
-.co-badge.gold { background: rgba(138,106,40,0.1); border-color: rgba(138,106,40,0.25); color: var(--gold-light); }
-
-/* â”€â”€ CHARTS â”€â”€ */
-.chart-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
-  gap: 24px;
-}
-
-.chart-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 28px;
-}
-
-.chart-card h3 {
-  font-family: var(--font-display);
-  font-size: 1rem;
-  margin-bottom: 20px;
-}
-
-.chart-card h3 span { color: var(--gold); }
-
-.chart-container { position: relative; height: 280px; }
-
-/* â”€â”€ KPI ROWS â”€â”€ */
-.kpi-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 14px;
-  margin-bottom: 28px;
-}
-
-.kpi-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 18px 20px;
-}
-
-.kpi-label {
-  font-size: 0.66rem;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--muted);
-  margin-bottom: 8px;
-}
-
-.kpi-val {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--gold);
-  line-height: 1;
-}
-
-/* â”€â”€ ANIMATIONS â”€â”€ */
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(18px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* â”€â”€ RESPONSIVE â”€â”€ */
-@media (max-width: 900px) {
-  /* Header: wordmark + nav på første linje, stats som kompakt række nedenunder */
-  .site-header { flex-wrap: wrap; row-gap: 12px; }
-  .header-stats { order: 3; width: 100%; gap: 12px 24px; justify-content: flex-start; }
-  .stat-pill { text-align: left; }
-  .stat-pill .val { font-size: 1.05rem; }
-  .stat-pill .lbl { font-size: 0.58rem; }
-}
-
-@media (max-width: 700px) {
-  .site-header { padding: 16px 20px; }
-  .page-main { padding: 24px 20px; }
-  .chart-grid { grid-template-columns: 1fr; }
-  .site-nav { overflow-x: auto; }
-  .site-nav a { padding: 8px 10px; font-size: 0.72rem; white-space: nowrap; }
-}
-
-/* DEALS-SIDEN — flyttet fra deals.html */
-  .investors-cell { max-width: 220px; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 0.8rem; }
-  .company-name { font-weight: 500; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border); }
-  .company-name:hover { color: var(--gold); text-decoration-color: var(--gold); }
-
-/* SKELETON LOADING */
-.skeleton {
-  position: relative;
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.skeleton::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(35,28,16,0.05), transparent);
-  animation: shimmer 1.3s infinite;
-}
-@keyframes shimmer { to { transform: translateX(100%); } }
-.skeleton-card { height: 165px; }
-.skeleton-line { height: 14px; border-radius: 0; }
-.skeleton-row td { padding: 14px 16px; }
-@media (prefers-reduced-motion: reduce) { .skeleton::after { animation: none; } }
-
-/* DEALS-TABEL som data-panel */
-.table-wrap { max-height: 72vh; overflow: auto; }
-thead th {
-  position: sticky;
-  top: 0;
-  background: var(--surface);
-  z-index: 2;
-}
-th.num, td.num { text-align: right; }
-td.dim { color: var(--muted); }
-td.received { color: var(--gold-light); font-weight: 500; }
-tbody tr:not(.skeleton-row) td:first-child { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
-
-@media (max-width: 860px) {
-  .col-secondary { display: none; }
-  .table-wrap { max-height: none; }
-}
-
-.profile-strip { height: 120px; }
-.strip-fill.inactive { background: var(--surface2); }
-
-@media (max-width: 900px) {
-  .profile-strip { height: 90px; }
-}
-
-/* COMPANY-PROFIL — kapitalhistorik & netværk */
-.co-status-line { display: inline-flex; align-items: center; gap: var(--space-2); }
-.co-status-line .co-status-dot { margin-top: 0; }
-
-.profile-stack { display: grid; gap: var(--space-4); align-content: start; }
-
-.funding-timeline { position: relative; padding-left: 22px; }
-.funding-timeline::before {
-  content: '';
-  position: absolute;
-  left: 5px;
-  top: 8px;
-  bottom: 8px;
-  width: 1px;
-  background: var(--border);
-}
-.funding-step { position: relative; padding-bottom: var(--space-5); }
-.funding-step:last-child { padding-bottom: 0; }
-.fs-marker {
-  position: absolute;
-  left: -22.5px;
-  top: 4px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-}
-.fs-marker.deal {
-  background: var(--gold);
-  border-color: var(--gold);
-  box-shadow: 0 0 10px rgba(138,106,40,0.35);
-}
-.fs-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-  margin-bottom: var(--space-1);
-}
-.fs-outcome {
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  border: 1px solid var(--border);
-  padding: 1px 8px;
-  border-radius: 0;
-}
-.fs-outcome.deal {
-  color: var(--gold-light);
-  border-color: rgba(138,106,40,0.35);
-  background: rgba(138,106,40,0.08);
-}
-.fs-delta { font-size: var(--text-sm); font-weight: 500; }
-.fs-row { font-size: var(--text-base); }
-.fs-row .gold { color: var(--gold-light); font-weight: 500; }
-.fs-ctx { font-size: var(--text-sm); color: var(--muted); margin-top: 2px; }
-
-/* ARKIVET — efterlivs-tidslinje, fodnoter, stempel, revision */
-.aftermath-divider {
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  color: var(--muted);
-  padding: var(--space-3) 0 var(--space-5);
-}
-.aftermath-divider b { color: var(--gold); font-weight: 400; }
-.ae-marker { border-radius: 0; transform: rotate(45deg) scale(0.85); } /* efterliv = kantede markører (arkiv), TV = runde */
-.ae-date { color: var(--gold); font-size: var(--text-sm); letter-spacing: 0.08em; }
-.ae-desc { font-size: var(--text-sm); color: var(--muted); margin-top: 2px; max-width: 52ch; line-height: 1.55; }
-.ae-sources { font-size: var(--text-xs); color: var(--muted); margin-top: var(--space-1); letter-spacing: 0.02em; }
-.ae-sources a { color: var(--muted); text-decoration: underline dotted; text-underline-offset: 3px; }
-.ae-sources a:hover { color: var(--gold-light); }
-.status-stamp {
-  display: inline-block;
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.24em;
-  color: var(--muted);
-  border: 2px solid var(--muted);
-  padding: 4px 10px;
-  transform: rotate(-4deg);
-  margin: var(--space-2) 0;
-  user-select: none;
-}
-.status-stamp.gold { color: var(--gold-light); border-color: var(--gold); transform: rotate(3deg); }
-a.company-name, a.partner-chip { text-decoration: none; color: inherit; }
-.tryk-kolofon {
-  text-align: center;
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
-  color: var(--muted);
-  margin-top: var(--space-6);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border);
-}
-.archive-revision {
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--muted);
-  border-top: 1px solid var(--border);
-  margin-top: var(--space-4);
-  padding-top: var(--space-3);
-}
-
-/* FORSIDE-DASHBOARD (A+) — terminal-densitet, guld reserveret til nøgletal */
-:root { --font-mono: 'IBM Plex Mono', monospace; }
-.num-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-
-/* Global søgning (⌘K) i headeren */
-.global-search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex: 0 1 330px;
-  height: 36px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0 12px;
-}
-.global-search:focus-within { border-color: rgba(138,106,40,0.5); }
-.global-search input {
-  flex: 1;
-  min-width: 0;
-  background: none;
-  border: none;
-  color: var(--text);
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-}
-.global-search input::placeholder { color: #666; }
-.global-search .kbd {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  color: #555;
-  border: 1px solid var(--border);
-  border-radius: 0;
-  padding: 1px 6px;
-}
-.search-results {
-  position: absolute;
-  top: 42px;
-  left: 0;
-  right: 0;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: 4px 4px 0 rgba(35,28,16,0.14);
-  overflow: hidden;
-  z-index: 50;
-}
-.sr-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 9px 14px;
-  text-decoration: none;
-  color: var(--text);
-  font-size: 0.82rem;
-  border-bottom: 1px solid var(--hairline, #1d1d1d);
-}
-.sr-item:last-child { border-bottom: none; }
-.sr-item:hover, .sr-item.active { background: rgba(138,106,40,0.1); }
-.sr-item .sr-type { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-.sr-empty { padding: 12px 14px; font-size: 0.8rem; color: var(--muted); }
-
-/* Sæsonfordeling på investorprofiler */
-.strip-bars { display: flex; gap: var(--space-2); align-items: flex-end; height: 96px; }
-.strip-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--space-2); cursor: default; }
-.strip-fill { background: linear-gradient(180deg, rgba(138,106,40,0.75), rgba(138,106,40,0.25)); border-radius: 0; transition: background 0.2s; }
-.strip-fill.latest { background: linear-gradient(180deg, var(--gold-light), rgba(138,106,40,0.5)); }
-.strip-col:hover .strip-fill { background: linear-gradient(180deg, var(--gold-light), rgba(138,106,40,0.45)); }
-.strip-col span { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); text-align: center; }
-.strip-col span.latest { color: var(--gold); font-weight: 500; }
-.strip-col .val { font-family: var(--font-mono); font-size: 0.62rem; color: var(--muted); text-align: center; }
-/* Arkivets fælles visuelle fundament */
-
-/* Læsesalens masthead: kraftig blæklinje under headeren */
-.site-header { border-bottom: 2px solid var(--text); background: var(--surface); }
-.site-header .wordmark { color: var(--text); letter-spacing: 0.01em; }
-.site-header .wordmark span { color: var(--stempel); }
-.site-nav a:hover, .site-nav a.active {
-  color: var(--text);
-  background: transparent;
-  box-shadow: inset 0 -2px 0 var(--stempel);
-}
-
-.chart-card { border-top: 2px solid var(--stempel); }
-
-/* Registerark: linjeret papir frem for zebra-paneler */
-.table-wrap, .chart-card { background: var(--surface); }
-thead tr { background: var(--surface2); border-bottom: 2px solid var(--text); }
-tbody tr:hover { background: rgba(138,106,40,0.07); }
-
-.page-title { font-weight: 600; }
-
-.table-wrap td, .table-wrap th { border-left: 1px solid var(--border); }
-.table-wrap td:first-child, .table-wrap th:first-child { border-left: none; }
-
-/* Registrene: sagshenvisninger i blæk, ikke browser-blå */
-
-/* ═══════════════════════════════════════════════════════════════
-   REDAKTIONELT DATAARKIV — vertikal leverance 2026-07
-   Arkivkarakter via præcision, hierarki og kilder; ingen møbelmetafor.
-   ═══════════════════════════════════════════════════════════════ */
 :root {
   --bg: #f4f1ea;
   --surface: #fffdf8;
   --surface2: #ebe7de;
   --surface-strong: #e3ded3;
   --text: #20231f;
-  --muted: #666a63;
+  --muted: #656962;
   --border: #cdc8bd;
   --border-strong: #8a8c84;
   --gold: #6e4f1f;
@@ -805,9 +52,310 @@ tbody tr:hover { background: rgba(138,106,40,0.07); }
   --text-xl: 1.75rem;
 }
 
+/* --- FUNDAMENT ----------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+::selection { background: var(--stempel); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* --- SCROLLBAR --- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* --- SHARED NAV --- */
+.site-header {
+  padding: 24px 40px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.site-header .wordmark {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.site-nav a {
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  border-radius: 0;
+  text-decoration: none;
+  transition: color 0.2s, background 0.2s;
+}
+
+.site-nav a:hover,
+.site-nav a.active {
+  color: var(--gold);
+  background: rgba(110, 79, 31, 0.08);
+}
+
+/* --- FILTERS --- */
+.filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+  align-items: center;
+}
+
+.filters select,
+.filters input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 7px 12px;
+  border-radius: 0;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.filters select:focus,
+.filters input:focus { border-color: var(--gold); }
+
+/* --- TABLE --- */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+
+thead th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+thead th:hover { color: var(--gold); }
+tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--surface2); }
+
+td { padding: 11px 16px; vertical-align: middle; white-space: nowrap; }
+
+/* --- BADGES --- */
+.season-badge {
+  display: inline-block;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  font-size: 0.68rem;
+  padding: 2px 7px;
+  color: var(--muted);
+}
+
+/* --- TILBAGE-KNAP --- */
+.back-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  padding: 8px 16px;
+  border-radius: 0;
+  cursor: pointer;
+  margin-bottom: 32px;
+  display: inline-block;
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.back-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+/* LOAD ERROR */
+.load-error {
+  background: rgba(156,52,33,0.07);
+  border: 1px solid rgba(156,52,33,0.45);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 28px;
+  font-size: 0.85rem;
+}
+
+.load-error strong { color: var(--red); font-weight: 500; }
+
+/* --- TOM TILSTAND (saettes af JS) --- */
+.empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* --- NOEGLETAL I SIDEHOVEDET --- */
+.header-stats { display: flex; gap: 32px; flex-wrap: wrap; }
+
+/* --- ANALYSER --- */
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 24px;
+}
+
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+}
+
+.chart-container { position: relative; height: 280px; }
+
+/* --- ANIMATIONER --- */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --- RESPONSIVE (fundamentets egne graenser) --- */
+@media (max-width: 900px) {
+  .site-header { flex-wrap: wrap; row-gap: 12px; }
+}
+
+@media (max-width: 700px) {
+  .site-nav a { padding: 8px 10px; font-size: 0.72rem; white-space: nowrap; }
+}
+
+/* --- PITCHTABELLENS CELLER --- */
+.investors-cell { max-width: 220px; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 0.8rem; }
+.company-name { font-weight: 500; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border); }
+.company-name:hover { color: var(--gold); text-decoration-color: var(--gold); }
+
+/* SKELETON LOADING */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(35,28,16,0.05), transparent);
+  animation: shimmer 1.3s infinite;
+}
+@keyframes shimmer { to { transform: translateX(100%); } }
+.skeleton-card { height: 165px; }
+.skeleton-line { height: 14px; border-radius: 0; }
+.skeleton-row td { padding: 14px 16px; }
+@media (prefers-reduced-motion: reduce) { .skeleton::after { animation: none; } }
+
+/* DEALS-TABEL som data-panel */
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 2;
+}
+th.num, td.num { text-align: right; }
+td.dim { color: var(--muted); }
+td.received { color: var(--gold-light); font-weight: 500; }
+tbody tr:not(.skeleton-row) td:first-child { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+
+.strip-fill.inactive { background: var(--surface2); }
+
+
+/* ARKIVET — efterlivs-tidslinje, fodnoter, stempel, revision */
+/* efterliv = kantede markører (arkiv), TV = runde */
+a.company-name, a.partner-chip { text-decoration: none; color: inherit; }
+/* FORSIDE-DASHBOARD (A+) — terminal-densitet, guld reserveret til nøgletal */
+/* Global søgning (⌘K) i headeren */
+.global-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 0 1 330px;
+  height: 36px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 12px;
+}
+.global-search:focus-within { border-color: rgba(110, 79, 31, 0.5); }
+.global-search input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+}
+.global-search input::placeholder { color: #666; }
+/* Sæsonfordeling på investorprofiler */
+.strip-bars { display: flex; gap: var(--space-2); align-items: flex-end; height: 96px; }
+.strip-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--space-2); cursor: default; }
+.strip-fill { background: linear-gradient(180deg, rgba(110, 79, 31, 0.75), rgba(110, 79, 31, 0.25)); border-radius: 0; transition: background 0.2s; }
+.strip-fill.latest { background: linear-gradient(180deg, var(--gold-light), rgba(110, 79, 31, 0.5)); }
+.strip-col:hover .strip-fill { background: linear-gradient(180deg, var(--gold-light), rgba(110, 79, 31, 0.45)); }
+.strip-col span { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); text-align: center; }
+.strip-col span.latest { color: var(--gold); font-weight: 500; }
+/* Arkivets fælles visuelle fundament */
+
+/* Læsesalens masthead: kraftig blæklinje under headeren */
+.site-nav a:hover, .site-nav a.active {
+  color: var(--text);
+  background: transparent;
+}
+
+/* Registerark: linjeret papir frem for zebra-paneler */
+thead tr { background: var(--surface2); border-bottom: 2px solid var(--text); }
+tbody tr:hover { background: rgba(110, 79, 31, 0.07); }
+
+.page-title { font-weight: 600; }
+
+.table-wrap td, .table-wrap th { border-left: 1px solid var(--border); }
+.table-wrap td:first-child, .table-wrap th:first-child { border-left: none; }
+
+/* Sekundaere kolonner skjules, naar pitchtabellen ikke kan staa i fuld bredde.
+   Egen graense (860px), fordi den foelger tabellens indhold og ikke sidelayoutet. */
+@media (max-width: 860px) {
+  .col-secondary { display: none; }
+}
+
+/* --- REDAKTIONELT DATAARKIV --------------------------------------------------
+   Det gældende udtryk. Arkivkarakteren ligger i præcision, hierarki og
+   kildevisning — ikke i møbelmetaforer eller kunstig patina.
+   -------------------------------------------------------------------------- */
+
 html { scroll-padding-top: 24px; }
 body { background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.65; }
-body::after { display: none; }
 ::selection { background: #ead8d5; color: var(--text); }
 a { color: var(--red); text-underline-offset: .18em; text-decoration-thickness: 1px; }
 a:hover { color: #62211c; }
@@ -839,7 +387,7 @@ a:hover { color: #62211c; }
 .global-search { display: block; width: min(360px, 35vw); border: 0; background: transparent; }
 .global-search input, .home-search input { width: 100%; appearance: none; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); color: var(--text); font: 500 .88rem/1.2 var(--font-body); }
 .global-search input { height: 42px; padding: 0 58px 0 14px; }
-.global-search input::placeholder, .home-search input::placeholder { color: #777a72; }
+.global-search input::placeholder, .home-search input::placeholder { color: #73766f; }
 .global-search:focus-within { border-color: transparent; }
 .search-shortcut { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); border: 1px solid var(--border); border-radius: 3px; padding: 1px 5px; font: .68rem var(--font-mono); pointer-events: none; }
 .search-results { position: absolute; z-index: 1000; top: calc(100% + 7px); left: 0; right: 0; max-height: min(420px, 65vh); overflow: auto; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow); padding: 6px; }
@@ -855,7 +403,7 @@ a:hover { color: #62211c; }
 
 /* Shared layout and type */
 .page-main { width: min(calc(100% - 48px), var(--max-width)); max-width: none; margin-inline: auto; padding: var(--space-7) 0 var(--space-8); }
-.page-title, .profile-name { color: var(--text); font-family: var(--font-display); font-size: clamp(2.25rem, 5vw, 4.25rem); line-height: 1.02; letter-spacing: -.035em; }
+.page-title { color: var(--text); font-family: var(--font-display); font-size: clamp(2.25rem, 5vw, 4.25rem); line-height: 1.02; letter-spacing: -.035em; }
 .page-title span { color: inherit; }
 .section-kicker { display: block; color: var(--red); font: 500 .7rem/1.35 var(--font-mono); letter-spacing: .11em; text-transform: uppercase; }
 .section-heading { max-width: var(--measure); margin-bottom: var(--space-5); }
@@ -1015,9 +563,7 @@ article.entity-card:has(.entity-card-main:focus-visible) { outline: 3px solid va
 .source-note { grid-column: 1 / -1; color: var(--muted); font-size: .7rem; line-height: 1.45; }
 
 /* Existing registers, tables and charts on the new foundation */
-.profile-panel, .chart-card, .kpi { background: var(--surface); border-color: var(--border); box-shadow: none; }
-.profile-panel { margin-bottom: var(--space-4); }
-.profile-panel .timeline-entry { padding-bottom: var(--space-5); }
+.chart-card { background: var(--surface); border-color: var(--border); box-shadow: none; }
 .table-wrap { max-height: 72vh; border-color: var(--border); border-radius: var(--radius); background: var(--surface); }
 .table-wrap[tabindex]:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 thead tr { background: var(--surface2); }
@@ -1026,8 +572,7 @@ tbody tr:hover { background: #f4f0e8; }
 .season-badge { background: var(--surface2); border-color: var(--border); color: var(--muted); }
 .received, .gold { color: var(--green) !important; }
 .load-error { max-width: var(--max-width); margin: var(--space-5) auto; background: #f5e8e6; border-color: #b97a74; color: #5e2420; }
-.site-footer, .tryk-kolofon { display: flex; justify-content: space-between; gap: var(--space-4); width: min(calc(100% - 48px), var(--max-width)); margin: 0 auto; padding: var(--space-5) 0; border-top: 1px solid var(--border-strong); color: var(--muted); font-size: .75rem; }
-.tryk-kolofon { width: 100%; margin-top: var(--space-7); }
+.site-footer { display: flex; justify-content: space-between; gap: var(--space-4); width: min(calc(100% - 48px), var(--max-width)); margin: 0 auto; padding: var(--space-5) 0; border-top: 1px solid var(--border-strong); color: var(--muted); font-size: .75rem; }
 .not-found { max-width: 720px; min-height: 52vh; display: flex; flex-direction: column; justify-content: center; }
 .not-found .page-title { margin: 10px 0 20px; }
 .not-found > p:not(.section-kicker) { max-width: 58ch; color: var(--muted); font-size: 1.05rem; }
@@ -1103,7 +648,7 @@ tbody tr:hover { background: #f4f0e8; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-/* ═══ FASE 2 · REDAKTIONEL HARMONISERING ═══ */
+/* --- FASE 2 REDAKTIONEL HARMONISERING --- */
 .investor-groups, .entity-group + .entity-group { display: grid; gap: var(--space-6); }
 .entity-group + .entity-group { margin-top: var(--space-7); }
 .investor-entity-card .entity-card-summary { margin-top: 4px; }
