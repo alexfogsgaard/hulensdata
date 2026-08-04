@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
 
 const fixturePath = 'test/fixtures/components/client-renderers.json';
@@ -10,7 +13,10 @@ const fixtureHash = createHash('sha256').update(fixtureBytes).digest('hex');
 const fixtures = JSON.parse(fixtureBytes);
 const helpersSource = readFileSync('js/helpers.js', 'utf8');
 const supabaseSource = readFileSync('js/supabase.js', 'utf8');
-const componentsSource = readFileSync('js/components.js', 'utf8');
+const componentsPath = 'js/components.js';
+const componentsBytes = readFileSync(componentsPath);
+const componentsHash = createHash('sha256').update(componentsBytes).digest('hex');
+const componentsSource = componentsBytes.toString('utf8');
 
 const CLIENT_ONLY_RENDERERS = [
   'renderCompanyCard',
@@ -30,6 +36,47 @@ const STATIC_RENDERERS = [
   'renderSeasonProfile',
   'renderRegisterEntry',
 ];
+
+// Udtømmenhedskontrollen dækker både klassiske function-deklarationer og
+// const/let/var-renderere med function expression eller arrow.
+const RENDER_DECLARATION_PATTERNS = [
+  /^[ \t]*(?:async\s+)?function\s+(render[A-Z][A-Za-z0-9_]*)\s*\(/gm,
+  /^[ \t]*(?:const|let|var)\s+(render[A-Z][A-Za-z0-9_]*)\s*=\s*(?:async\s+)?function(?:\s+[A-Za-z_$][A-Za-z0-9_$]*)?\s*\(/gm,
+  /^[ \t]*(?:const|let|var)\s+(render[A-Z][A-Za-z0-9_]*)\s*=\s*(?:async\s+)?(?:\([^)]*\)|[A-Za-z_$][A-Za-z0-9_$]*)\s*=>/gm,
+];
+
+function declaredRendererNames(source) {
+  const names = new Set();
+  for (const pattern of RENDER_DECLARATION_PATTERNS) {
+    for (const match of source.matchAll(pattern)) names.add(match[1]);
+  }
+  return [...names].sort();
+}
+
+function assertRendererClassification(source) {
+  assert.deepEqual(
+    [...CLIENT_ONLY_RENDERERS, ...STATIC_RENDERERS].sort(),
+    declaredRendererNames(source),
+    'alle render-funktioner skal være klassificeret som klient-only eller statisk build-dækket',
+  );
+}
+
+const enumerationFixtureIndex = process.argv.indexOf('--enumeration-fixture');
+if (enumerationFixtureIndex !== -1) {
+  assertRendererClassification(readFileSync(process.argv[enumerationFixtureIndex + 1], 'utf8'));
+  console.log('Renderer-enumereringsfixture: klassifikation komplet');
+  process.exit(0);
+}
+
+assert.deepEqual(
+  declaredRendererNames([
+    'const renderArrowFixture = value => value;',
+    'let renderFunctionFixture = function(value) { return value; };',
+    'var renderNamedFunctionFixture = function local(value) { return value; };',
+  ].join('\n')),
+  ['renderArrowFixture', 'renderFunctionFixture', 'renderNamedFunctionFixture'],
+  'renderer-enumereringen skal dække arrow- og function-expressions via const/let/var',
+);
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -176,16 +223,9 @@ const second = buildOutputs();
 assertContracts(second);
 assert.deepEqual(second, first, 'to identiske kørsler skal give identisk output');
 
-const declaredRenderers = [...componentsSource.matchAll(/^function\s+(render[A-Z][A-Za-z0-9_]*)\s*\(/gm)]
-  .map(match => match[1])
-  .sort();
-assert.deepEqual(
-  [...CLIENT_ONLY_RENDERERS, ...STATIC_RENDERERS].sort(),
-  declaredRenderers,
-  'alle render-funktioner skal være klassificeret som klient-only eller statisk build-dækket',
-);
+assertRendererClassification(componentsSource);
 for (const renderer of CLIENT_ONLY_RENDERERS) {
-  assert.match(componentsSource, new RegExp(`function\\s+${renderer}\\s*\\(`), `${renderer} skal findes i components.js`);
+  assert.ok(declaredRendererNames(componentsSource).includes(renderer), `${renderer} skal findes i components.js`);
 }
 
 const mutations = [];
@@ -219,10 +259,29 @@ mutationCaught('input-immutabilitet', () => {
 });
 mutationCaught('eksterne links', () => assertExternalNoopener(first.companyKnown.replace(' rel="noopener"', '')));
 
+const enumerationFixtureDirectory = mkdtempSync(join(tmpdir(), 'hulensdata-renderer-enumeration-'));
+try {
+  const mutatedSource = `${componentsSource}\nconst renderUnclassifiedFixture = value => \`<div>\${value}</div>\`;\n`;
+  const mutationPath = join(enumerationFixtureDirectory, 'components-const-arrow.js');
+  writeFileSync(mutationPath, mutatedSource);
+  const child = spawnSync(process.execPath, [process.argv[1], '--enumeration-fixture', mutationPath], { encoding: 'utf8' });
+  const output = `${child.stdout || ''}${child.stderr || ''}`;
+  assert.notEqual(child.status, 0, 'uklassificeret const-arrow-renderer skulle give en fejlet exit code');
+  assert.match(output, /alle render-funktioner skal være klassificeret/, 'const-arrow-mutationen skulle ramme klassifikationsværnet');
+  mutations.push('renderer-enumerering: const-arrow');
+} finally {
+  rmSync(enumerationFixtureDirectory, { recursive: true, force: true });
+}
+
 assert.equal(
   createHash('sha256').update(readFileSync(fixturePath)).digest('hex'),
   fixtureHash,
   'fixturefilen skal være uændret efter mutationstestene',
+);
+assert.equal(
+  createHash('sha256').update(readFileSync(componentsPath)).digest('hex'),
+  componentsHash,
+  'js/components.js skal være uændret efter renderer-mutationstesten',
 );
 
 console.log(`Komponentkontrakter: ${CLIENT_ONLY_RENDERERS.length} klient-only renderere · DOM-fri · offline · deterministisk`);
