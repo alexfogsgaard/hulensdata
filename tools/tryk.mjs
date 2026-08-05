@@ -121,10 +121,10 @@ const searchIndex = [
     };
   }),
   {
-    group: 'Metode', type: 'Metode', name: 'Metode og datadækning',
-    detail: 'Definitioner, kilder, confidence, NULL og dækning pr. sæson',
-    url: '/metode/',
-    keywords: ['metode', 'datadækning', 'kilder', 'confidence', 'null', 'cvr', 'rettelser'],
+    group: 'Om data', type: 'Om data', name: 'Om arkivets data',
+    detail: 'Definitioner, kilder, confidence, NULL, dækning pr. sæson og kontakt',
+    url: '/om-data/',
+    keywords: ['om data', 'metode', 'datadækning', 'kilder', 'confidence', 'null', 'cvr', 'rettelser', 'kontakt', 'indsigelse', 'kolofon'],
   },
 ].map(item => ({ ...item, keywords: [...new Set(item.keywords.map(String))] }));
 writeFileSync(join(ROD, 'data', 'search-index.json'), JSON.stringify({ trykt: arkiv.trykt, items: searchIndex }));
@@ -188,7 +188,7 @@ function side({ sti, titel, beskrivelse, jsonld, krop, aktiv = null, type = 'art
 <main id="main-content" class="page-main">
 ${krop}
 </main>
-<footer class="site-footer"><span>Hulens Data · uofficielt dataarkiv · snapshot ${TRYKT.split('-').reverse().join('.')}</span><a href="/metode/">Metode og datadækning</a></footer>
+<footer class="site-footer"><span>Hulens Data · uofficielt dataarkiv · snapshot ${TRYKT.split('-').reverse().join('.')}</span><a href="/om-data/">Om data</a></footer>
 </body>
 </html>`;
 }
@@ -378,7 +378,7 @@ if (registerStier.length) {
   console.log(`registre: ${registerStier.length} opslag (${registerStier.map(r => `${r.titel.toLowerCase()}=${r.antal}`).join(' ')})`);
 }
 
-/* ── 8. Metode og datadækning ── */
+/* ── 8. Om data og datadækning ── */
 const companyIdToSlug = Object.fromEntries(arkiv.companies.map(company => [company.id, company.slug]));
 const dealIdToSlug = Object.fromEntries(arkiv.deals.map(deal => [deal.id, deal.company.slug]));
 const eventIdToSlug = Object.fromEntries(arkiv.company_events.map(event => [event.id, event.company.slug]));
@@ -431,16 +431,16 @@ const confidenceCounts = ['confirmed', 'likely', 'uncertain'].map(confidence => 
 const confidenceLabels = { confirmed: 'Bekræftet', likely: 'Sandsynlig', uncertain: 'Usikker' };
 const confidenceRows = confidenceCounts.map(item => `<tr><th scope="row">${confidenceLabels[item.confidence]}</th><td class="num">${item.count}</td><td class="num">${coveragePercent(item.count, arkiv.sources.length)}</td></tr>`).join('');
 
-const methodPath = '/metode/';
-const methodBody = `<a class="back-btn" href="/">← Forsiden</a>
+const aboutPath = '/om-data/';
+const aboutBody = `<a class="back-btn" href="/">← Forsiden</a>
 <article class="method-page company-profile">
   <header class="company-profile-header method-header">
-    <div class="profile-eyebrow">Metode · snapshot ${TRYKT.split('-').reverse().join('.')}</div>
-    <h1>Sådan arbejder arkivet</h1>
-    <p>Definitioner, kildekrav og den aktuelle datadækning bag Hulens Data. Tallene nedenfor beregnes ved hver trykning og er ikke skrevet ind manuelt.</p>
+    <div class="profile-eyebrow">Om data · snapshot ${TRYKT.split('-').reverse().join('.')}</div>
+    <h1>Om arkivets data</h1>
+    <p>Hvad arkivet registrerer, hvilke kilder det kræver, hvor langt dækningen rækker lige nu — og hvem du skriver til, hvis noget er forkert. Tallene nedenfor beregnes ved hver trykning og er ikke skrevet ind manuelt.</p>
   </header>
 
-  <nav class="profile-nav" aria-label="På denne side"><a href="#definitioner">Definitioner</a><a href="#kilder">Kilder og confidence</a><a href="#daekning">Datadækning</a><a href="#saesoner">Sæsoner</a><a href="#rettelser">Rettelser</a></nav>
+  <nav class="profile-nav" aria-label="På denne side"><a href="#definitioner">Definitioner</a><a href="#kilder">Kilder og confidence</a><a href="#daekning">Datadækning</a><a href="#saesoner">Sæsoner</a><a href="#rettelser">Rettelser</a><a href="#ansvar">Ansvar</a></nav>
 
   <section class="profile-section" id="definitioner">
     <div class="section-heading"><span class="section-kicker">01 · Datakontrakt</span><h2>Hvad arkivet registrerer</h2><p>TV-øjeblikket og tiden efter udsendelsen er to forskellige datalag.</p></div>
@@ -490,19 +490,29 @@ const methodBody = `<a class="back-btn" href="/">← Forsiden</a>
       <div><h3>3. Data og note opdateres</h3><p>Den kanoniske værdi rettes ét sted. Kilden får confidence, og væsentlige korrektioner dokumenterer den tidligere værdi i noten.</p></div>
       <div><h3>4. Arkivet trykkes igen</h3><p>Datavalidering, statisk build, links, redirects, canonical og JSON-LD kontrolleres før det nye snapshot publiceres.</p></div>
     </div>
-    <p class="unofficial-note">Hulens Data er uofficielt og uafhængigt. Arkivet publicerer kun det, det aktuelle kildelag kan bære.</p>
+    <p class="context-note">Arkivet publicerer kun det, det aktuelle kildelag kan bære.</p>
+  </section>
+
+  <section class="profile-section" id="ansvar">
+    <div class="section-heading"><span class="section-kicker">06 · Ansvar</span><h2>Kontakt, rettelser og indsigelser</h2><p>Arkivet er skrevet af mennesker ud fra offentlige kilder. Fejl forekommer, og de rettes.</p></div>
+    <div class="method-definition-grid">
+      <div><h3>Ret en oplysning</h3><p>Skriv til <a href="mailto:kontakt@hulensdata.dk">kontakt@hulensdata.dk</a> med den konkrete side, den oplysning der er forkert, og gerne en kilde. Rettelsen følger de fire trin ovenfor, og væsentlige korrektioner dokumenterer den tidligere værdi i kildenoten.</p></div>
+      <div><h3>Gør indsigelse</h3><p>Er du omtalt i arkivet og mener, at en oplysning ikke bør stå her, kan du gøre indsigelse på samme adresse. Oplys hvilken side og hvilken oplysning det drejer sig om. Du får svar på, hvad der sker med oplysningen. Arkivet fjerner ikke en kilde for at gøre en historie kortere — men en oplysning, der ikke kan efterprøves, bliver heller ikke stående.</p></div>
+      <div><h3>Sådan henviser du til arkivet</h3><p>Hver side er trykt fra et snapshot, og datoen står i sidefoden. Angiv URL og snapshotdato, når du citerer et tal. Arkivet publicerer ikke tidligere snapshots, så datoen fortæller, hvornår tallet var gældende — ikke hvor det kan genfindes.</p></div>
+    </div>
+    <p class="unofficial-note"><strong>Kolofon.</strong> Hulens Data er et uafhængigt, ikke-kommercielt sideprojekt uden tilknytning til DR, programmets producenter eller de virksomheder og investorer, arkivet dokumenterer. Redaktion og dataansvar varetages af arkivets redaktør; henvendelser besvares fra <a href="mailto:kontakt@hulensdata.dk">kontakt@hulensdata.dk</a>.</p>
   </section>
 </article>`;
-const methodJsonLd = [
-  { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Metode og datadækning', url: HOST + methodPath,
-    description: 'Definitioner, kildekritik, confidence, NULL-håndtering og aktuel datadækning for Hulens Data.' },
-  { '@context': 'https://schema.org', ...brodkrumme('Metode og datadækning', methodPath) },
+const aboutJsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Om data', url: HOST + aboutPath,
+    description: 'Definitioner, kildekritik, confidence, NULL-håndtering, aktuel datadækning og kontakt for Hulens Data.' },
+  { '@context': 'https://schema.org', ...brodkrumme('Om data', aboutPath) },
 ];
-skriv('metode/', side({ sti: methodPath, titel: 'Metode og datadækning — Hulens Data',
-  beskrivelse: 'Sådan registrerer og dokumenterer Hulens Data pitches, TV-aftaler, efterliv, kilder, confidence, NULL og CVR — med aktuel dækning pr. sæson.',
-  jsonld: methodJsonLd, krop: methodBody, aktiv: 'method', type: 'website' }));
-stier.push(methodPath);
-console.log('metode: dækning genereret');
+skriv('om-data/', side({ sti: aboutPath, titel: 'Om data — Hulens Data',
+  beskrivelse: 'Sådan registrerer og dokumenterer Hulens Data pitches, TV-aftaler, efterliv, kilder, confidence, NULL og CVR — med aktuel dækning pr. sæson, kontakt og indsigelsesadgang.',
+  jsonld: aboutJsonLd, krop: aboutBody, aktiv: 'about', type: 'website' }));
+stier.push(aboutPath);
+console.log('om-data: dækning genereret');
 
 /* ── 9. Sitemap ── */
 const faste = ['/', '/deals.html', '/companies.html', '/investors.html', '/charts.html'];

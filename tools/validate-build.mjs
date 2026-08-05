@@ -25,7 +25,7 @@ requireFile(join(root, '404.html'), 'BUILD_404', '404-side mangler');
 requireFile(join(root, 'sitemap.xml'), 'BUILD_SITEMAP', 'sitemap.xml mangler');
 requireFile(join(root, 'robots.txt'), 'BUILD_ROBOTS', 'robots.txt mangler');
 requireFile(join(root, 'data', 'search-index.json'), 'BUILD_SEARCH_INDEX', 'Det genererede søgeindeks mangler');
-requireFile(join(root, 'metode', 'index.html'), 'BUILD_METHOD_PAGE', 'Metode- og dækningsside mangler');
+requireFile(join(root, 'om-data', 'index.html'), 'BUILD_ABOUT_PAGE', 'Om data- og dækningsside mangler');
 
 for (const company of archive.companies || []) {
   requireFile(join(root, 'virksomheder', company.slug, 'index.html'), 'BUILD_COMPANY_PAGE', 'Virksomhedsside mangler');
@@ -61,7 +61,7 @@ for (const file of publicFiles) {
   if (/\son(?:click|input|change|keydown|keyup)\s*=/i.test(html)) report.blocker('BUILD_INLINE_HANDLER', 'Inline event-handler bryder komponentkontrakten', rel);
 
   const isPrintedPage = /^\/(?:virksomheder|loever|saesoner)\//.test(route)
-    || /^\/arkiv(?:\/.*)?\/$/.test(route) || route === '/metode/';
+    || /^\/arkiv(?:\/.*)?\/$/.test(route) || route === '/om-data/';
   if (isPrintedPage && /(?:\/js\/supabase\.js|loadDeals\s*\()/i.test(html)) {
     report.blocker('BUILD_STATIC_RUNTIME_DATA', 'Trykt side må ikke hente hele datasnapshottet for at vise statisk indhold', rel);
   }
