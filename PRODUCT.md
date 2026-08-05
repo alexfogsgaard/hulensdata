@@ -131,7 +131,11 @@ præcise investorrelationer end en flad tabel.
 - **Hændelser, ikke narrativer.** En eventbeskrivelse må gengive daterbare handlinger, citater med
   afsender, presseudsagn med attribution, parters egne udsagn markeret som parts-version og
   registerfakta med kilde. Den må ikke forklare årsager udokumenteret, vurdere succes eller fiasko,
-  skrive fortællende overgange eller tage stilling mellem parter i en konflikt.
+  skrive overgange der tillægger årsag eller stemning, eller tage stilling mellem parter i en konflikt.
+- **Stemmen fortolker formen, ikke indholdet.** Rækkefølge, rytme, sætningslængde, betoning og
+  udeladelse af unødigt stilladssprog er redaktionelle valg og frie. Bundet er derimod hvem, hvad,
+  hvornår, beløb, kilde og sikkerhed. Prøven: kan læseren udlede en ny påstand om virkeligheden af
+  omskrivningen, er indholdet ændret — så er det ikke en formændring.
 - **Præcisions-ærlighed.** `date_precision` er obligatorisk: kendes kun året, er værdien året. Ved
   uenige kilder vises spændet — aldrig et valgt tal.
 - **NULL er synlig viden.** Ukendte afsnit, beløb, aftaler og efterliv vises med neutral forklaring,
@@ -200,8 +204,12 @@ mere komplette end dækningsgraden viser — dækningen er selv offentlig på `/
    førsteklasses indhold — aldrig sekundær pynt man skal folde ud.
 3. **Ukendt slår udfyldt.** Præcisions-ærlighed går forud for et komplet udseende. En synlig NULL med
    neutral forklaring er et bedre produkt end et plausibelt gæt.
-4. **Hændelser, ikke narrativer.** Arkivet registrerer daterbare handlinger med kilde og fortolker dem
-   ikke. Det gælder både data og den copy, der omgiver dem.
+4. **Hændelser, ikke narrativer.** Arkivet registrerer daterbare handlinger med kilde og opfinder ikke
+   det, der bandt dem sammen. Værnet gælder **indholdet** — hvem, hvad, hvornår, beløb, kilde og
+   sikkerhed — i både data og den copy, der omgiver dem. **Formen er derimod redaktionel:** rækkefølge,
+   rytme og betoning må gerne gøre en dokumenteret hændelse værd at læse. Stemmen fortolker formen; den
+   opfinder ikke indholdet. Reglen er et værn mod opdigtede årsager, motiver og stemninger — ikke mod
+   personlighed.
 5. **Generisk model frem for specialtilfælde.** Exit, konkurs, lukning, ejerskifte og funding rendres
    af samme model; ingen specialkode eller særlig visuel behandling pr. historie.
 6. **Bevaring er en produktegenskab.** Et arkiv, der kan gå tabt, er ikke et arkiv.
