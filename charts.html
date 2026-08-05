@@ -61,6 +61,7 @@
 
     <figure class="vs-hero">
       <p class="vs-hero-num" id="vs-hero-num"></p>
+      <p class="vs-hero-second" id="vs-hero-second"></p>
       <figcaption id="vs-hero-text"></figcaption>
     </figure>
 
@@ -89,7 +90,15 @@
 
     <div class="vs-block">
       <h3>Alle aftaler</h3>
-      <p class="context-note">Sorteret efter største fald. Søjlen viser afstanden mellem de to værdiansættelser; tallene står ved siden af.</p>
+      <p class="context-note">Søjlen viser afstanden mellem de to værdiansættelser; tallene står ved siden af.</p>
+      <div class="vs-sort"><label for="vs-sort-select">Sortér</label>
+        <select id="vs-sort-select">
+          <option value="fald">Største fald</option>
+          <option value="stigning">Største stigning</option>
+          <option value="uaendret">Uændret først</option>
+          <option value="navn">Virksomhed A-Å</option>
+        </select>
+      </div>
       <div class="table-wrap analysis-table vs-all-wrap" role="region" tabindex="0" aria-label="Alle aftaler med både ønsket og aftalt værdiansættelse">
         <table>
           <caption>Alle aftaler med begge priser</caption>

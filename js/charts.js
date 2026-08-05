@@ -293,8 +293,10 @@ function renderValuationStory(deals) {
   const heroNum = document.getElementById('vs-hero-num');
   const heroText = document.getElementById('vs-hero-text');
   if (heroNum) heroNum.textContent = `${fell.length} af ${rows.length}`;
+  const heroSecond = document.getElementById('vs-hero-second');
+  if (heroSecond) heroSecond.textContent = `${percent(fell.length, rows.length)} %`;
   if (heroText) {
-    heroText.textContent = `aftaler endte på en lavere implicit værdiansættelse end den, virksomheden kom med. ${rose.length} endte højere.`;
+    heroText.textContent = `aftaler endte på en lavere implicit værdiansættelse end den, virksomheden kom med. ${flat} endte på samme, og ${rose.length} endte højere.`;
   }
 
   const strip = document.getElementById('vs-strip');
@@ -352,9 +354,17 @@ function renderValuationStory(deals) {
   }
 
   const all = document.getElementById('vs-all');
+  const sortSelect = document.getElementById('vs-sort-select');
+  const orders = {
+    fald: (a, b) => a.change - b.change,
+    stigning: (a, b) => b.change - a.change,
+    uaendret: (a, b) => Math.abs(a.change) - Math.abs(b.change),
+    navn: (a, b) => a.name.localeCompare(b.name, 'da'),
+  };
   if (all) {
     const widest = Math.max(...rows.map(row => Math.abs(row.change)));
-    all.innerHTML = rows.sort((a, b) => a.change - b.change).map(row => {
+    const paint = order => {
+    all.innerHTML = [...rows].sort(orders[order] || orders.fald).map(row => {
       const size = Math.abs(row.change) / widest * 50;
       const direction = row.change < -0.1 ? 'ned' : row.change > 0.1 ? 'op' : 'flad';
       const bar = direction === 'flad'
@@ -370,6 +380,9 @@ function renderValuationStory(deals) {
         <td class="vs-bar-cell">${bar}</td>
       </tr>`;
     }).join('');
+    };
+    paint(sortSelect ? sortSelect.value : 'fald');
+    if (sortSelect) sortSelect.addEventListener('change', () => paint(sortSelect.value));
   }
 
   const lions = document.getElementById('vs-lions');
@@ -379,11 +392,14 @@ function renderValuationStory(deals) {
       { label: 'to løver', rows: rows.filter(row => row.investorList.length === 2) },
       { label: 'tre eller flere', rows: rows.filter(row => row.investorList.length >= 3) },
     ].filter(group => group.rows.length);
+    // Ægte median: ved lige antal gennemsnittet af de to midterste, så tallet
+    // ikke afviger fra en almindelig medianberegning.
     const medianOf = list => {
       const sorted = list.map(row => row.change).sort((a, b) => a - b);
-      return sorted[Math.floor(sorted.length / 2)];
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
     };
     const parts = groups.map(group => `${group.label} ${pct1(medianOf(group.rows))} (n=${group.rows.length})`);
-    lions.innerHTML = `<strong>En sidebemærkning:</strong> aftaler med flere løver ender tættere på den pris, virksomheden kom med — median ${parts.join(' · ')}. Grupperne er små, og en samvariation er ikke en årsag: en sag, der tiltrækker flere bud, kan også være stærkere fra start. Arkivet kan ikke afgøre hvilket.`;
+    lions.innerHTML = `<strong>Et sidefund:</strong> aftaler med flere løver ender tættere på den pris, virksomheden kom med — median ${parts.join(' · ')}. <strong>Sammenhængen viser ikke en årsag.</strong> Grupperne er ujævnt store, og en sag der tiltrækker flere bud kan også være stærkere fra start. Arkivet kan ikke afgøre hvilket.`;
   }
 }
