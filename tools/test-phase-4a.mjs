@@ -18,6 +18,13 @@ import {
   resolveContainedArtifact,
   scanSecrets,
 } from './lib/editorial-files.mjs';
+import {
+  FIELDS,
+  RECIPE_VERSION,
+  canonicalRecord,
+  recordHash,
+  recordKey,
+} from './lib/record-hash.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FIXTURES = join(ROOT, 'test', 'fixtures', 'phase-4');
@@ -244,6 +251,47 @@ test('dry-run-kæden har ingen netværks- eller skriveimports', () => {
 test('Trykpressen er uafhængig af levende fase 4A-artefakter', () => {
   const source = readFileSync(join(ROOT, 'tools', 'tryk.mjs'), 'utf8');
   assert.doesNotMatch(source, /editorial-private|editorial-inbox|revision-entry|coverage-overlay|validate-editorial/);
+});
+
+test('rækkehash: feltrækkefølge er ligegyldig, feltværdi er ikke', () => {
+  const a = { season_number: 8, year: 2023, note: null };
+  const b = { note: null, year: 2023, season_number: 8 };
+  assert.equal(recordHash('season', a), recordHash('season', b), 'nøglerækkefølge må ikke ændre hashen');
+  assert.notEqual(recordHash('season', a), recordHash('season', { ...a, year: 2024 }));
+  assert.notEqual(recordHash('season', a), recordHash('season', { ...a, note: '' }), 'null og tom streng skal give hver sin hash');
+});
+
+test('rækkehash: heltalsværdige tal normaliseres, så JSON-formatering ikke tæller', () => {
+  const base = { afsnit: 8, aftale: false, andel_solgt: null, andel_tilbudt: 7.5, beloeb_modtaget: null, company_id: 242, id: 166, saeson: 8, soeger: 500000 };
+  assert.equal(recordHash('deal', base), recordHash('deal', { ...base, saeson: 8.0 }));
+  assert.notEqual(recordHash('deal', base), recordHash('deal', { ...base, andel_tilbudt: 7.6 }));
+});
+
+test('rækkehash: ukendte og manglende felter afvises frem for at blive ignoreret', () => {
+  const row = { season_number: 8, year: 2023, note: null };
+  rejectsCode('RECORD_HASH_UNKNOWN_FIELD', () => recordHash('season', { ...row, nyt_felt: 1 }));
+  rejectsCode('RECORD_HASH_MISSING_FIELD', () => recordHash('season', { season_number: 8, year: 2023 }));
+  rejectsCode('RECORD_HASH_ENTITY', () => recordHash('findes_ikke', row));
+  rejectsCode('RECORD_HASH_ROW', () => recordHash('season', null));
+});
+
+test('rækkehash: opskriften er stabil og eksplicit dokumenteret', () => {
+  assert.equal(RECIPE_VERSION, 'v2-export-row');
+  assert.equal(canonicalRecord('season', { year: 2023, note: null, season_number: 8 }), '{"note":null,"season_number":8,"year":2023}');
+  assert.equal(recordKey('season', { season_number: 8 }), 'season:8');
+  assert.equal(recordKey('company_event', { id: 28 }), 'company_event:28');
+  const schema = JSON.parse(readFileSync(join(ROOT, 'schemas', 'revision-entry.schema.json'), 'utf8'));
+  assert.ok(schema.properties.hash_recipe.enum.includes(RECIPE_VERSION), 'skemaet skal kende den aktuelle opskrift');
+  assert.ok(!schema.required.includes('hash_recipe'), 'feltet skal være valgfrit, så historiske poster ikke bliver ugyldige');
+});
+
+test('rækkehash: feltlisterne dækker alle otte eksporttabeller', () => {
+  const forventet = ['company', 'company_event', 'deal', 'deal_investor', 'investor', 'panel_membership', 'season', 'source'];
+  assert.deepEqual(Object.keys(FIELDS).sort(), forventet);
+  for (const [entity, fields] of Object.entries(FIELDS)) {
+    assert.ok(fields.length > 0, `${entity} mangler felter`);
+    assert.deepEqual([...new Set(fields)], fields, `${entity} har dublerede felter`);
+  }
 });
 
 test('deploy-gaten validerer kun committede fase 4A-fixtures', () => {
