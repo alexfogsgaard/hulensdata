@@ -7,6 +7,10 @@
   "required": ["schema_version", "revision_id", "recorded_at", "actor", "inbox_id", "operation_ids", "result", "baseline_sha256", "after_sha256", "git_sha", "backup_id", "changes", "reason", "error_code"],
   "properties": {
     "schema_version": { "const": "1.0.0" },
+    "hash_recipe": {
+      "description": "Versioneret opskrift bag before_hash/after_hash. Udeladt betyder historisk post fra før opskriften blev defineret; sådanne poster omskrives ikke.",
+      "enum": ["v1-unspecified", "v2-export-row"]
+    },
     "revision_id": { "$ref": "#/$defs/uuid" },
     "recorded_at": { "type": "string", "format": "date-time" },
     "actor": { "$ref": "#/$defs/actor" },
