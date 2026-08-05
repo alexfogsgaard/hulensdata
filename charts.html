@@ -51,6 +51,58 @@
 
     <article class="chart-card" aria-labelledby="analysis-cvr-title"><p class="section-kicker">Spørgsmål 06</p><h2 id="analysis-cvr-title">Hvor stor er CVR-dækningen pr. sæson?</h2><p>Hver unik virksomhed i en sæson tæller én gang, også hvis den har flere pitches samme sæson.</p><p class="analysis-meta" id="meta-cvr"></p><div class="chart-container"><canvas id="chart-cvr" role="img" aria-label="Linjediagram over andelen af unikke virksomheder med dokumenteret CVR pr. sæson">Diagram over CVR-dækning pr. sæson.</canvas><p class="chart-runtime-status" id="chart-cvr-status" hidden>Diagrammet kunne ikke indlæses. Tallene står i tabellen.</p></div><div class="table-wrap analysis-table" role="region" tabindex="0" aria-label="CVR-dækning pr. sæson"><table><caption>Unikke virksomheder med dokumenteret CVR</caption><thead><tr><th>Sæson</th><th class="num">Virksomheder</th><th class="num">Med CVR</th><th class="num">Dækning</th></tr></thead><tbody id="table-cvr"></tbody></table></div><p class="chart-note"><strong>Enhed:</strong> procent af unikke virksomheder i sæsonen. <strong>Begrænsning:</strong> samme virksomhed kan tælle i flere sæsoner.</p></article>
   </div>
+
+  <section class="valuation-story" id="hvad-koster-et-ja" aria-labelledby="vs-title">
+    <div class="section-heading">
+      <span class="section-kicker">Analyse · forhandlingen</span>
+      <h2 id="vs-title">Hvad koster et ja?</h2>
+      <p>Virksomheden kommer med en pris. Løverne kommer med en anden. Regnestykket er det samme begge veje: beløb divideret med andel.</p>
+    </div>
+
+    <figure class="vs-hero">
+      <p class="vs-hero-num" id="vs-hero-num"></p>
+      <figcaption id="vs-hero-text"></figcaption>
+    </figure>
+
+    <div class="vs-block">
+      <h3>Sådan fordeler de sig</h3>
+      <div class="vs-strip" id="vs-strip" role="img" aria-labelledby="vs-strip-label"></div>
+      <p class="vs-strip-legend" id="vs-strip-label"></p>
+    </div>
+
+    <div class="vs-block">
+      <h3>Den typiske bevægelse</h3>
+      <div class="vs-range" id="vs-range" role="img" aria-labelledby="vs-range-text"></div>
+      <p class="context-note" id="vs-range-text"></p>
+    </div>
+
+    <div class="vs-block">
+      <h3>De otte, der gik den anden vej</h3>
+      <div class="table-wrap analysis-table" role="region" tabindex="0" aria-label="Aftaler hvor den implicitte værdiansættelse steg">
+        <table>
+          <caption>Aftaler hvor værdiansættelsen steg</caption>
+          <thead><tr><th scope="col">Virksomhed</th><th scope="col">Sæson</th><th scope="col">Bad om</th><th scope="col">Fik</th><th scope="col" class="num">Ændring</th></tr></thead>
+          <tbody id="vs-risers"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="vs-block">
+      <h3>Alle aftaler</h3>
+      <p class="context-note">Sorteret efter største fald. Søjlen viser afstanden mellem de to værdiansættelser; tallene står ved siden af.</p>
+      <div class="table-wrap analysis-table vs-all-wrap" role="region" tabindex="0" aria-label="Alle aftaler med både ønsket og aftalt værdiansættelse">
+        <table>
+          <caption>Alle aftaler med begge priser</caption>
+          <thead><tr><th scope="col">Virksomhed</th><th scope="col">Sæson</th><th scope="col">Bad om</th><th scope="col">Fik</th><th scope="col" class="num">Ændring</th><th scope="col">Bevægelse</th></tr></thead>
+          <tbody id="vs-all"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="context-note" id="vs-lions"></p>
+
+    <p class="chart-note"><strong>Enhed:</strong> implicit værdiansættelse = beløb ÷ andel, beregnet ens på begge sider. <strong>Forbehold:</strong> tallet er post-money-lignende, og arkivet registrerer ikke, hvilken konvention udsendelsen bruger — det absolutte tal er derfor konventionsafhængigt, mens sammenligningen ikke er det. <strong>Begrænsning:</strong> kun aftaler hvor alle fire tal findes. Pitches uden aftale har intet aftalt beløb; det er et udfald, ikke et datahul. Analysen viser en forskel og påstår intet om årsagen.</p>
+  </section>
 </main>
 <footer class="site-footer"><span>Hulens Data · uofficielt dataarkiv</span><a href="/om-data/">Om data</a></footer>
 
