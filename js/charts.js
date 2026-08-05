@@ -244,6 +244,7 @@ function renderAnalyses(deals) {
   });
 
   initComparison(deals, seasons);
+  renderValuationStory(deals);
 }
 
 async function init() {
@@ -257,3 +258,148 @@ init().catch(error => {
   console.error(error);
   showLoadError();
 });
+
+/* ── Pilotanalyse: "Hvad koster et ja?" ──────────────────────────────────
+   Ingen canvas. Formen er hero-tal, proportionsstribe, spændfigur og
+   tabeller, hvor rækkens søjle ER figuren — så figur og tilgængelig
+   datavisning er samme objekt, og intet kan fejle bag et lærred.
+   Polariteten bæres af position og retning, ikke af farve: paletten er
+   bevidst afmættet, og en rød/grøn-kodning ville desuden sige, at et fald
+   er dårligt. Det er ikke arkivets ærinde. */
+
+const kr = value => value.toLocaleString('da-DK', { maximumFractionDigits: 0 });
+const pct1 = value => `${value > 0 ? '+' : ''}${value.toLocaleString('da-DK', { maximumFractionDigits: 1 })} %`;
+
+function valuationRows(deals) {
+  return deals
+    .filter(deal => deal.valBefore && deal.valAfter)
+    .map(deal => ({
+      ...deal,
+      change: (deal.valAfter - deal.valBefore) / deal.valBefore * 100,
+    }));
+}
+
+function priceCell(amount, share) {
+  return `${kr(amount)} kr. for ${share.toLocaleString('da-DK', { maximumFractionDigits: 1 })} %`;
+}
+
+function renderValuationStory(deals) {
+  const rows = valuationRows(deals);
+  if (!rows.length) return;
+  const fell = rows.filter(row => row.change < -0.1);
+  const rose = rows.filter(row => row.change > 0.1);
+  const flat = rows.length - fell.length - rose.length;
+
+  const heroNum = document.getElementById('vs-hero-num');
+  const heroText = document.getElementById('vs-hero-text');
+  if (heroNum) heroNum.textContent = `${fell.length} af ${rows.length}`;
+  const heroSecond = document.getElementById('vs-hero-second');
+  if (heroSecond) heroSecond.textContent = `${percent(fell.length, rows.length)} %`;
+  if (heroText) {
+    heroText.textContent = `aftaler endte på en lavere implicit værdiansættelse end den, virksomheden kom med. ${flat} endte på samme, og ${rose.length} endte højere.`;
+  }
+
+  const strip = document.getElementById('vs-strip');
+  const stripLabel = document.getElementById('vs-strip-label');
+  if (strip) {
+    const segments = [
+      { key: 'fell', label: 'Faldt', count: fell.length },
+      { key: 'flat', label: 'Uændret', count: flat },
+      { key: 'rose', label: 'Steg', count: rose.length },
+    ].filter(segment => segment.count > 0);
+    strip.innerHTML = segments.map(segment => `
+      <span class="vs-seg vs-seg-${segment.key}" style="flex:${segment.count};--share:${(segment.count / rows.length * 100).toFixed(1)}%">
+        <span class="vs-seg-label">${esc(segment.label)}</span>
+        <span class="vs-seg-num num">${segment.count}</span>
+      </span>`).join('');
+  }
+  if (stripLabel) {
+    stripLabel.textContent = `Faldt ${fell.length} (${percent(fell.length, rows.length)} %) · uændret ${flat} (${percent(flat, rows.length)} %) · steg ${rose.length} (${percent(rose.length, rows.length)} %).`;
+  }
+
+  const falls = fell.map(row => row.change).sort((a, b) => a - b);
+  const at = fraction => falls[Math.min(falls.length - 1, Math.floor(falls.length * fraction))];
+  const q1 = at(0.25);
+  const median = at(0.5);
+  const q3 = at(0.75);
+  const range = document.getElementById('vs-range');
+  const rangeText = document.getElementById('vs-range-text');
+  if (range) {
+    const span = Math.abs(falls[0]);
+    const left = (Math.abs(q3) / span) * 100;
+    const width = ((Math.abs(q1) - Math.abs(q3)) / span) * 100;
+    const mark = (Math.abs(median) / span) * 100;
+    range.innerHTML = `
+      <span class="vs-range-track"></span>
+      <span class="vs-range-box" style="left:${left}%;width:${width}%"></span>
+      <span class="vs-range-median" style="left:${mark}%"></span>
+      <span class="vs-range-tick vs-range-tick-min">${pct1(falls[0])}</span>
+      <span class="vs-range-tick vs-range-tick-max">${pct1(falls[falls.length - 1])}</span>`;
+  }
+  if (rangeText) {
+    const remaining = (100 + median).toLocaleString('da-DK', { maximumFractionDigits: 0 });
+    rangeText.textContent = `Blandt de ${fell.length} fald er medianen ${pct1(median)}. Halvdelen af dem ligger mellem ${pct1(q1)} og ${pct1(q3)}. Sagt på en anden måde: den midterste aftale endte på ${remaining} % af den værdi, virksomheden selv kom med. Yderpunkterne er ${pct1(falls[0])} og ${pct1(falls[falls.length - 1])}.`;
+  }
+
+  const risers = document.getElementById('vs-risers');
+  if (risers) {
+    risers.innerHTML = rose.sort((a, b) => b.change - a.change).map(row => `
+      <tr>
+        <th scope="row"><a href="${companyUrl(row.name)}">${esc(row.name)}</a></th>
+        <td class="num">${row.season}</td>
+        <td>${priceCell(row.asked, row.shareOffered)}</td>
+        <td>${priceCell(row.received, row.shareSold)}</td>
+        <td class="num">${pct1(row.change)}</td>
+      </tr>`).join('');
+  }
+
+  const all = document.getElementById('vs-all');
+  const sortSelect = document.getElementById('vs-sort-select');
+  const orders = {
+    fald: (a, b) => a.change - b.change,
+    stigning: (a, b) => b.change - a.change,
+    uaendret: (a, b) => Math.abs(a.change) - Math.abs(b.change),
+    navn: (a, b) => a.name.localeCompare(b.name, 'da'),
+  };
+  if (all) {
+    const widest = Math.max(...rows.map(row => Math.abs(row.change)));
+    const paint = order => {
+    all.innerHTML = [...rows].sort(orders[order] || orders.fald).map(row => {
+      const size = Math.abs(row.change) / widest * 50;
+      const direction = row.change < -0.1 ? 'ned' : row.change > 0.1 ? 'op' : 'flad';
+      const bar = direction === 'flad'
+        ? '<span class="vs-bar-flat"></span>'
+        : `<span class="vs-bar vs-bar-${direction}" style="width:${size}%"></span>`;
+      return `
+      <tr>
+        <th scope="row"><a href="${companyUrl(row.name)}">${esc(row.name)}</a></th>
+        <td class="num">${row.season}</td>
+        <td>${priceCell(row.asked, row.shareOffered)}</td>
+        <td>${priceCell(row.received, row.shareSold)}</td>
+        <td class="num">${pct1(row.change)}</td>
+        <td class="vs-bar-cell">${bar}</td>
+      </tr>`;
+    }).join('');
+    };
+    paint(sortSelect ? sortSelect.value : 'fald');
+    if (sortSelect) sortSelect.addEventListener('change', () => paint(sortSelect.value));
+  }
+
+  const lions = document.getElementById('vs-lions');
+  if (lions) {
+    const groups = [
+      { label: 'én løve', rows: rows.filter(row => row.investorList.length === 1) },
+      { label: 'to løver', rows: rows.filter(row => row.investorList.length === 2) },
+      { label: 'tre eller flere', rows: rows.filter(row => row.investorList.length >= 3) },
+    ].filter(group => group.rows.length);
+    // Ægte median: ved lige antal gennemsnittet af de to midterste, så tallet
+    // ikke afviger fra en almindelig medianberegning.
+    const medianOf = list => {
+      const sorted = list.map(row => row.change).sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    };
+    const parts = groups.map(group => `${group.label} ${pct1(medianOf(group.rows))} (n=${group.rows.length})`);
+    lions.innerHTML = `<strong>Et sidefund:</strong> aftaler med flere løver ender tættere på den pris, virksomheden kom med — median ${parts.join(' · ')}. <strong>Sammenhængen viser ikke en årsag.</strong> Grupperne er ujævnt store, og en sag der tiltrækker flere bud kan også være stærkere fra start. Arkivet kan ikke afgøre hvilket.`;
+  }
+}
