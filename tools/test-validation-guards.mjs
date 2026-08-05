@@ -9,7 +9,7 @@ const root = process.cwd();
 const fixture = mkdtempSync(join(tmpdir(), 'hulensdata-validation-'));
 const publicEntries = [
   '404.html', 'index.html', 'deals.html', 'companies.html', 'investors.html', 'charts.html',
-  'arkiv', 'virksomheder', 'loever', 'saesoner', 'metode', 'data',
+  'arkiv', 'virksomheder', 'loever', 'saesoner', 'om-data', 'data',
   'sitemap.xml', 'robots.txt', '_redirects',
 ];
 

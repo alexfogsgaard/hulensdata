@@ -69,7 +69,7 @@ for (const file of files) {
     }
   }
   const needsBreadcrumb = /^\/(?:virksomheder|loever|saesoner)\//.test(route)
-    || /^\/arkiv\/.+\/$/.test(route) || route === '/metode/';
+    || /^\/arkiv\/.+\/$/.test(route) || route === '/om-data/';
   if (needsBreadcrumb && !types.includes('BreadcrumbList')) report.blocker('SEO_BREADCRUMB', 'Dyb side mangler BreadcrumbList', rel);
 }
 

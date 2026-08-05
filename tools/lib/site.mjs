@@ -4,7 +4,7 @@ import { join, relative, sep } from 'node:path';
 const ROOT_PAGES = new Set([
   'index.html', 'deals.html', 'companies.html', 'investors.html', 'charts.html', '404.html',
 ]);
-const PUBLIC_DIRS = new Set(['arkiv', 'virksomheder', 'loever', 'saesoner', 'metode']);
+const PUBLIC_DIRS = new Set(['arkiv', 'virksomheder', 'loever', 'saesoner', 'om-data']);
 
 function walk(dir, files = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
