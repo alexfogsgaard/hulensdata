@@ -365,6 +365,12 @@ a:hover { color: #62211c; }
 .skip-link { position: fixed; z-index: 10000; top: 10px; left: 10px; transform: translateY(-150%); background: var(--text); color: white; padding: 10px 14px; border-radius: var(--radius); }
 .skip-link:focus { transform: translateY(0); }
 .unknown, .empty-value { color: var(--muted) !important; font-style: italic; }
+/* Ufuldstændigt datagrundlag markeres i selve tabellen, ikke kun i figuren.
+   Tabellen er den tilgængelige grundvisning og det, en mobilbruger med
+   sikkerhed ser — et tooltip ville skjule forbeholdet for præcis dem. */
+.row-flag { display: block; margin-top: 2px; color: var(--muted); font-size: .68rem; font-weight: 500; font-style: italic; }
+.chart-legend-note { margin-top: 8px; color: var(--muted); font-size: .78rem; }
+.chart-legend-note .legend-dash { display: inline-block; width: 22px; margin-right: 6px; border-top: 2px dashed var(--muted); vertical-align: middle; }
 
 /* Header */
 .site-header { display: block; padding: 0; background: rgba(255, 253, 248, .98); border-bottom: 1px solid var(--border); box-shadow: none; }

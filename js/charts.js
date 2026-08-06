@@ -33,6 +33,14 @@ const millions = value => (value / 1000000).toLocaleString('da-DK', { maximumFra
 const sum = (rows, field) => rows.reduce((total, row) => total + (row[field] ?? 0), 0);
 const bySeason = (deals, season) => deals.filter(deal => deal.season === season);
 
+// Sæson 1-4 mangler flere afviste pitches. Det hæver aftaleandelen og gør
+// sæsonerne uegnede som sammenligningsgrundlag. Forbeholdet stod hidtil kun
+// i prosaen, mens figuren tegnede en ubrudt linje hen over alle elleve.
+const INCOMPLETE_SEASONS = [1, 2, 3, 4];
+const isIncompleteSeason = season => INCOMPLETE_SEASONS.includes(season);
+const seasonFlag = season =>
+  `Sæson ${season}${isIncompleteSeason(season) ? '<span class="row-flag">ufuldstændig pitchdækning</span>' : ''}`;
+
 function chartOptions({ yTitle, percentAxis = false, legend = false } = {}) {
   return {
     responsive: true,
@@ -76,6 +84,13 @@ function tableRows(id, rows) {
 
 function meta(id, text) {
   document.getElementById(id).textContent = text;
+}
+
+// Forklaring af en markering. Står som synlig tekst under figuren — aldrig
+// som tooltip, der kræver hover og derfor forsvinder på mobil.
+function legendNote(id, html) {
+  const target = document.getElementById(id);
+  if (target) target.innerHTML = html;
 }
 
 function seasonMetrics(deals, season) {
@@ -174,33 +189,61 @@ function renderAnalyses(deals) {
   });
 
   const rates = seasonRows.map((rows, index) => percent(closedBySeason[index].length, rows.length));
-  meta('meta-rate', `${deals.length} observationer · 0 udeladt · aftaleudfald kendt for alle registrerede pitches`);
-  tableRows('table-rate', seasons.map((season, index) => `<tr><th scope="row">Sæson ${season}</th><td class="num">${seasonRows[index].length}</td><td class="num">${closedBySeason[index].length}</td><td class="num">${rates[index]} %</td></tr>`));
+  meta('meta-rate', `${deals.length} observationer · 0 udeladt · aftaleudfald kendt for alle registrerede pitches · sæson ${INCOMPLETE_SEASONS.join(', ')} er markeret som ufuldstændigt sammenligningsgrundlag`);
+  tableRows('table-rate', seasons.map((season, index) => `<tr><th scope="row">${seasonFlag(season)}</th><td class="num">${seasonRows[index].length}</td><td class="num">${closedBySeason[index].length}</td><td class="num">${rates[index]} %</td></tr>`));
   renderChart('chart-dealrate', {
     type: 'line',
-    data: { labels, datasets: [{ label: 'Aftaleandel', data: rates, borderColor: chartColors.primary, backgroundColor: chartColors.light, fill: true, pointBackgroundColor: chartColors.strong, pointRadius: 4 }] },
+    data: { labels, datasets: [{
+      label: 'Aftaleandel', data: rates,
+      borderColor: chartColors.primary, backgroundColor: chartColors.light, fill: true,
+      // Stiplet, hul markør og ingen flade under de sæsoner, hvor grundlaget
+      // er ufuldstændigt. Kurven må ikke læses som en udvikling der.
+      segment: { borderDash: ctx => (isIncompleteSeason(seasons[ctx.p0DataIndex]) ? [6, 4] : undefined) },
+      pointBackgroundColor: seasons.map(season => (isIncompleteSeason(season) ? chartColors.surface : chartColors.strong)),
+      pointBorderColor: seasons.map(season => (isIncompleteSeason(season) ? chartColors.text : chartColors.strong)),
+      pointRadius: 4,
+    }] },
     options: chartOptions({ yTitle: 'Andel af pitches', percentAxis: true }),
   });
+  legendNote('legend-rate', `<span class="legend-dash"></span>Stiplet og hul markør: sæson ${INCOMPLETE_SEASONS.join(', ')}, hvor arkivet mangler flere afviste pitches. Andelen ser derfor højere ud, end den var.`);
 
   const askedKnown = deals.filter(deal => deal.asked != null).length;
   const allClosed = deals.filter(deal => deal.aftale);
   const receivedKnown = allClosed.filter(deal => deal.received != null).length;
   meta('meta-amounts', `Søgt beløb: ${askedKnown} observationer, ${deals.length - askedKnown} NULL · TV-beløb: ${receivedKnown} observationer, ${allClosed.length - receivedKnown} NULL blandt aftaler`);
+  // En sæson med lavere beløbsdækning har en systematisk for lav sum. Søjlen
+  // står ellers side om side med de øvrige, som om de var sammenlignelige.
+  const askCoverage = seasonRows.map(rows => (rows.length ? rows.filter(deal => deal.asked != null).length / rows.length : 1));
+  const lowCoverage = askCoverage.map(rate => rate < 1);
+  const lowCoverageSeasons = seasons.filter((season, index) => lowCoverage[index]);
   tableRows('table-amounts', seasons.map((season, index) => {
     const rows = seasonRows[index];
     const closed = closedBySeason[index];
     const knownAsk = rows.filter(deal => deal.asked != null).length;
     const knownReceived = closed.filter(deal => deal.received != null).length;
-    return `<tr><th scope="row">Sæson ${season}</th><td class="num">${millions(sum(rows, 'asked'))} mio.</td><td class="num">${coverage(knownAsk, rows.length)}</td><td class="num">${millions(sum(closed, 'received'))} mio.</td><td class="num">${coverage(knownReceived, closed.length)}</td></tr>`;
+    // En sæson kan bære begge forbehold på én gang. Sæson 1 gør det.
+    const flags = [
+      isIncompleteSeason(season) ? 'ufuldstændig pitchdækning' : null,
+      lowCoverage[index] ? 'delvis beløbsdækning' : null,
+    ].filter(Boolean);
+    const flag = flags.length ? `<span class="row-flag">${flags.join(' · ')}</span>` : '';
+    return `<tr><th scope="row">Sæson ${season}${flag}</th><td class="num">${millions(sum(rows, 'asked'))} mio.</td><td class="num">${coverage(knownAsk, rows.length)}</td><td class="num">${millions(sum(closed, 'received'))} mio.</td><td class="num">${coverage(knownReceived, closed.length)}</td></tr>`;
   }));
   renderChart('chart-amounts', {
     type: 'bar',
     data: { labels, datasets: [
-      { label: 'Søgt beløb', data: seasonRows.map(rows => sum(rows, 'asked') / 1000000), backgroundColor: chartColors.light, borderColor: chartColors.strong, borderWidth: 1 },
+      { label: 'Søgt beløb', data: seasonRows.map(rows => sum(rows, 'asked') / 1000000),
+        backgroundColor: chartColors.light,
+        // Stiplet kant på de søjler, hvor ikke alle pitches har et kendt beløb.
+        borderColor: chartColors.strong, borderWidth: 1,
+        borderDash: ctx => (lowCoverage[ctx.dataIndex] ? [4, 3] : []) },
       { label: 'Registreret TV-beløb', data: closedBySeason.map(rows => sum(rows, 'received') / 1000000), backgroundColor: chartColors.primary, borderColor: chartColors.strong, borderWidth: 1 },
     ] },
     options: chartOptions({ yTitle: 'Millioner kroner', legend: true }),
   });
+  legendNote('legend-amounts', lowCoverageSeasons.length
+    ? `<span class="legend-dash"></span>Stiplet kant: sæson ${lowCoverageSeasons.join(', ')}, hvor ikke alle pitches har et registreret søgt beløb. Søjlen er derfor lavere end sæsonens faktiske sum, og de er ikke sammenlignelige med de øvrige.`
+    : 'Alle sæsoner har registreret søgt beløb for hver pitch.');
 
   const investorBuckets = new Map();
   allClosed.forEach(deal => investorBuckets.set(deal.investorList.length, (investorBuckets.get(deal.investorList.length) || 0) + 1));
