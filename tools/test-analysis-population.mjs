@@ -63,6 +63,9 @@ assert.equal(reason({ ...complete, asked: null }), 'ufuldstændigt udspil');
 assert.equal(reason({ ...complete, shareSold: null }), 'ufuldstændige aftalevilkår');
 assert.equal(reason({ ...complete, shareOffered: 0 }), 'tilbudt andel er 0 %');
 assert.equal(reason({ ...complete, shareSold: 0 }), 'afgivet andel er 0 %');
+// Sammenligningen divideres med udgangsprisen. Den gamle truthy-test
+// beskyttede tilfældigt mod et udspil på 0; det skal nu være et bevidst værn.
+assert.equal(reason({ ...complete, asked: 0 }), 'udspillets beløb er 0 — ingen udgangspris');
 // Regression: en aftale med 0 % afgivet andel må have en NAVNGIVEN årsag —
 // ikke samme årsag som manglende data.
 assert.notEqual(reason({ ...complete, shareSold: 0 }), reason({ ...complete, shareSold: null }),
@@ -84,6 +87,7 @@ const fixture = {
     fixtureDeal({ id: 2, andel_solgt: 0, beloeb_modtaget: 20000 }),   // aftale uden ejerandel
     fixtureDeal({ id: 3, beloeb_modtaget: 0 }),                        // beløb 0, andel kendt
     fixtureDeal({ id: 4, beloeb_modtaget: null, andel_solgt: null, aftale: false, deal_investors: [] }),
+    fixtureDeal({ id: 5, soeger: 0 }),                                 // udspil 0 kr → udgangspris 0
   ],
   investor_status: [], seasons: [{ season_number: 1, year: 2015 }],
   companies: [{ id: 1, name: 'Fixture', slug: 'fixture', category: null, status: 'aktiv', cvr_nummer: null }],
@@ -99,11 +103,21 @@ assert.equal(call(ctx, 'valuationExclusionReason', byId[2]), 'afgivet andel er 0
 assert.equal(byId[3].received, 0, 'et beløb på 0 skal overleve mappingen som 0');
 assert.equal(byId[3].valAfter, 0, 'beløb 0 med kendt andel giver prisen 0, ikke ukendt');
 assert.equal(byId[3].aftale, true, 'et beløb på 0 er stadig en aftale i udsendelsen');
+assert.equal(byId[5].valBefore, 0, 'et udspil på 0 kr giver udgangsprisen 0, ikke ukendt');
+assert.equal(call(ctx, 'valuationExclusionReason', byId[5]), 'udspillets beløb er 0 — ingen udgangspris');
+
+// Ingen række i populationen må kunne give division med 0 i ændringsberegningen.
+for (const deal of mapped) {
+  if (call(ctx, 'valuationExclusionReason', deal) !== null) continue;
+  assert.notEqual(deal.valBefore, 0, `deal ${deal.id} ville dividere med 0`);
+  const change = (deal.valAfter - deal.valBefore) / deal.valBefore * 100;
+  assert.ok(Number.isFinite(change), `deal ${deal.id} giver en ikke-endelig ændring`);
+}
 
 ctx.__mapped = mapped;
 const stats = runInContext('getGlobalStats(__mapped)', ctx);
-assert.equal(stats.dealsClosed, 3, 'aftaler tælles på fravær af data, ikke på sandhedsværdi');
-assert.equal(stats.totalReceived, 220000, 'et beløb på 0 må ikke falde ud af summen');
+assert.equal(stats.dealsClosed, 4, 'aftaler tælles på fravær af data, ikke på sandhedsværdi');
+assert.equal(stats.totalReceived, 420000, 'et beløb på 0 må ikke falde ud af summen');
 
 /* ── 3. Invarianter mod det rigtige snapshot ────────────────────────────── */
 
@@ -131,7 +145,15 @@ if (!existsSync(snapshotPath)) {
   let included = 0;
   for (const deal of closed) {
     const why = call(live, 'valuationExclusionReason', deal);
-    if (why === null) { included += 1; continue; }
+    if (why === null) {
+      included += 1;
+      // Invariant D: en inkluderet række må aldrig dividere med 0.
+      if (!(deal.valBefore > 0)) {
+        report.blocker('ZERO_DENOMINATOR',
+          `deal ${deal.id} (${deal.name}) indgår med udgangsprisen ${deal.valBefore}`, snapshotPath);
+      }
+      continue;
+    }
     if (!buckets.has(why)) buckets.set(why, []);
     buckets.get(why).push(`${deal.id}:${deal.name}`);
   }

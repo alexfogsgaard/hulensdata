@@ -161,6 +161,9 @@ function valuationExclusionReason(deal) {
   if (deal.received == null || deal.shareSold == null) return 'ufuldstændige aftalevilkår';
   if (deal.shareOffered === 0) return 'tilbudt andel er 0 %';
   if (deal.shareSold === 0) return 'afgivet andel er 0 %';
+  // Sammenligningen divideres med udgangsprisen. Et udspil på 0 kr giver en
+  // udgangspris på 0, og så findes der ingen procentvis forskel at måle.
+  if (deal.asked === 0) return 'udspillets beløb er 0 — ingen udgangspris';
   return null;
 }
 
