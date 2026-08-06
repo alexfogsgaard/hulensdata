@@ -207,7 +207,8 @@ function renderAnalyses(deals) {
   const investorRows = [...investorBuckets.entries()].sort((a, b) => a[0] - b[0]);
   const missingInvestors = investorBuckets.get(0) || 0;
   meta('meta-investors', `${allClosed.length} TV-aftaler · ${missingInvestors} uden investor-relation · relationer er kendt for ${allClosed.length - missingInvestors}`);
-  tableRows('table-investor-count', investorRows.map(([count, total]) => `<tr><th scope="row">${count || 'Ingen dokumenteret'}</th><td class="num">${total}</td><td class="num">${percent(total, allClosed.length)} %</td></tr>`));
+  const investorShares = percentShares(investorRows.map(([, total]) => total), 1);
+  tableRows('table-investor-count', investorRows.map(([count, total], index) => `<tr><th scope="row">${count || 'Ingen dokumenteret'}</th><td class="num">${total}</td><td class="num">${shareLabel(investorShares[index], 1)} %</td></tr>`));
   renderChart('chart-investor-count', {
     type: 'bar',
     data: { labels: investorRows.map(([count]) => count || 'Ukendt'), datasets: [{ label: 'TV-aftaler', data: investorRows.map(([, total]) => total), backgroundColor: chartColors.primary, borderColor: chartColors.strong, borderWidth: 1 }] },
@@ -218,7 +219,8 @@ function renderAnalyses(deals) {
   ARCHIVE_EVENTS.forEach(event => eventCounts.set(event.event_type, (eventCounts.get(event.event_type) || 0) + 1));
   const eventRows = [...eventCounts.entries()].sort((a, b) => b[1] - a[1] || (EVENT_LABELS[a[0]] || a[0]).localeCompare(EVENT_LABELS[b[0]] || b[0], 'da'));
   meta('meta-events', `${ARCHIVE_EVENTS.length} dokumenterede hændelser · 0 udeladt · hændelsestype kendt for alle`);
-  tableRows('table-events', eventRows.map(([type, total]) => `<tr><th scope="row">${esc(EVENT_LABELS[type] || 'Anden hændelse')}</th><td class="num">${total}</td><td class="num">${percent(total, ARCHIVE_EVENTS.length)} %</td></tr>`));
+  const eventShares = percentShares(eventRows.map(([, total]) => total), 1);
+  tableRows('table-events', eventRows.map(([type, total], index) => `<tr><th scope="row">${esc(EVENT_LABELS[type] || 'Anden hændelse')}</th><td class="num">${total}</td><td class="num">${shareLabel(eventShares[index], 1)} %</td></tr>`));
   renderChart('chart-events', {
     type: 'bar',
     data: { labels: eventRows.map(([type]) => EVENT_LABELS[type] || 'Anden hændelse'), datasets: [{ label: 'Hændelser', data: eventRows.map(([, total]) => total), backgroundColor: chartColors.primary, borderColor: chartColors.strong, borderWidth: 1 }] },
@@ -317,7 +319,8 @@ function renderValuationStory(deals) {
       </span>`).join('');
   }
   if (stripLabel) {
-    stripLabel.textContent = `Faldt ${fell.length} (${percent(fell.length, rows.length)} %) · uændret ${flat} (${percent(flat, rows.length)} %) · steg ${rose.length} (${percent(rose.length, rows.length)} %).`;
+    const [fellShare, flatShare, roseShare] = percentShares([fell.length, flat, rose.length]);
+    stripLabel.textContent = `Faldt ${fell.length} (${fellShare} %) · uændret ${flat} (${flatShare} %) · steg ${rose.length} (${roseShare} %).`;
   }
 
   const falls = fell.map(row => row.change).sort((a, b) => a - b);

@@ -71,6 +71,31 @@ assert.equal(reason({ ...complete, asked: 0 }), 'udspillets beløb er 0 — inge
 assert.notEqual(reason({ ...complete, shareSold: 0 }), reason({ ...complete, shareSold: null }),
   '0 % og ukendt andel må ikke give samme eksklusionsårsag');
 
+/* ── 1b. Procentandele skal summe til 100 ───────────────────────────────── */
+
+const shares = (counts, decimals = 0) => {
+  unitCtx.__c = counts; unitCtx.__d = decimals;
+  return runInContext('percentShares(__c, __d)', unitCtx);
+};
+const sums = (counts, decimals = 0) =>
+  Number(shares(counts, decimals).reduce((a, b) => a + b, 0).toFixed(decimals));
+
+// Den fordeling, der faktisk gav 101 % i investortabellen.
+assert.equal(sums([117, 68, 11, 1, 2]), 100, 'investorfordelingen skal summe til 100');
+assert.equal(sums([117, 68, 11, 1, 2], 1), 100, 'også med én decimal');
+assert.deepEqual(shares([117, 68, 11, 1, 2], 1), [58.8, 34.2, 5.5, 0.5, 1],
+  'én decimal bevarer den lille gruppe frem for at vise 0 %');
+assert.equal(sums([6, 5, 4, 4, 4, 2, 1, 1, 1], 1), 100, 'hændelsestyperne skal summe til 100');
+assert.equal(sums([151, 37, 8]), 100, 'proportionsstriben skal summe til 100');
+for (const counts of [[1], [1, 1, 1], [1, 1, 1, 1, 1, 1, 1], [2, 1], [999, 1], [1, 1, 1, 1, 1, 1]]) {
+  assert.equal(sums(counts), 100, `fordelingen ${counts.join('+')} skal summe til 100`);
+  assert.equal(sums(counts, 1), 100, `fordelingen ${counts.join('+')} skal summe til 100 med decimal`);
+}
+assert.deepEqual(shares([0, 0]), [0, 0], 'en tom helhed giver nul, ikke NaN');
+assert.ok(shares([117, 68, 11, 1, 2]).every(v => v >= 0), 'andele er aldrig negative');
+// Ingen gruppe med rækker må forsvinde til 0 % i de tabeller, der bruger decimal.
+assert.ok(shares([117, 68, 11, 1, 2], 1).every(v => v > 0), 'en gruppe med mindst én række vises ikke som 0 %');
+
 /* ── 2. Regressionsfixture gennem den rigtige mapping ───────────────────── */
 
 const fixtureDeal = (over = {}) => ({
