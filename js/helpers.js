@@ -106,7 +106,7 @@ function avg(arr) {
 function buildInvestorProfile(m, allDeals) {
   const dealList = allDeals.filter(d => d.investorList.includes(m.name));
   const panelDeals = allDeals.filter(d => m.panelSeasons.includes(d.season));
-  const received = dealList.map(d => d.received).filter(v => v).sort((a, b) => a - b);
+  const received = dealList.map(d => d.received).filter(v => v != null).sort((a, b) => a - b);
   const mid = received.length / 2;
   const medianDeal = received.length
     ? (received.length % 2 ? received[Math.floor(mid)] : (received[mid - 1] + received[mid]) / 2)
@@ -147,8 +147,11 @@ function buildCompanyProfile(name, allDeals) {
   const latest = dealList[dealList.length - 1];
   const totalReceived = dealList.reduce((s, d) => s + (d.received || 0), 0);
   const totalAsked = dealList.reduce((s, d) => s + (d.asked || 0), 0);
-  const totalShareSold = dealList.reduce((s, d) => s + (d.shareSold || 0), 0) || null;
-  const lastValAfter = [...dealList].reverse().find(d => d.valAfter)?.valAfter || null;
+  // En samlet andel på 0 er et kendt tal, ikke fravær af data. Kun når ingen
+  // af aftalerne har en registreret andel, er summen ukendt.
+  const knownShares = dealList.filter(d => d.shareSold != null);
+  const totalShareSold = knownShares.length ? knownShares.reduce((s, d) => s + d.shareSold, 0) : null;
+  const lastValAfter = [...dealList].reverse().find(d => d.valAfter != null)?.valAfter ?? null;
   const investors = [...new Set(dealList.flatMap(d => d.investorList))];
   const seasonSpan = [...new Set(dealList.map(d => 'S' + d.season))].join(' · ');
 
@@ -169,8 +172,8 @@ function buildCompanyProfile(name, allDeals) {
 
   // Sæsonkontekst pr. deal: placering blandt sæsonens deals + sæsonmedian
   const seasonContext = dealList.map(d => {
-    if (!d.received) return null;
-    const sd = allDeals.filter(x => x.season === d.season && x.received).sort((a, b) => b.received - a.received);
+    if (d.received == null) return null;
+    const sd = allDeals.filter(x => x.season === d.season && x.received != null).sort((a, b) => b.received - a.received);
     const vals = sd.map(x => x.received).sort((a, b) => a - b);
     const mid = vals.length / 2;
     return {
@@ -214,11 +217,13 @@ function buildCompanyProfile(name, allDeals) {
 
 // Globale nøgletal — beregnes ét sted; bruges af header-stats og forsiden
 function getGlobalStats(deals) {
-  const withDeal = deals.filter(d => d.received);
+  // Et registreret beløb på 0 ville stadig være en aftale i udsendelsen.
+  // Testen skal derfor være på fravær af data, ikke på tallets sandhedsværdi.
+  const withDeal = deals.filter(d => d.received != null);
   return {
     pitches: deals.length,
     deals: deals.length,                                      // legacy-alias
-    dealsClosed: withDeal.length,                              // gennemførte deals
+    dealsClosed: withDeal.length,                              // aftaler i udsendelsen
     totalReceived: withDeal.reduce((s, d) => s + d.received, 0),
     seasons: new Set(deals.map(d => d.season)).size,
     latestSeason: Math.max(...deals.map(d => d.season)),

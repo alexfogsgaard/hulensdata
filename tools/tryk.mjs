@@ -217,7 +217,10 @@ for (const co of arkiv.companies) {
   const krop = `<a class="back-btn" href="/companies.html">← Virksomhedsregisteret</a>\n` + kald('renderCompanyProfile(__p)');
   const d = p.latest;
   const episode = d.episode == null ? '' : `, afsnit ${d.episode}`;
-  const beskrivelse = (d.received
+  // `aftale` er den genererede kolonne (beloeb_modtaget IS NOT NULL). Et
+  // beløb på 0 ville stadig være en aftale, så udfaldet må ikke afgøres af,
+  // om tallet er truthy.
+  const beskrivelse = (d.aftale
     ? `Løvens Hule sæson ${d.season}${episode}: ${d.asked == null ? 'søgt beløb ikke dokumenteret' : `søgte kr ${Number(d.asked).toLocaleString('da-DK')}`}, fik kr ${Number(d.received).toLocaleString('da-DK')}${d.shareSold == null ? '' : ` for ${d.shareSold} %`} — ${p.investors.join(', ')}.`
     : `Pitchede i Løvens Hule sæson ${d.season}${episode} uden aftale.`)
     + (p.events.length ? ' Se efterliv, kilder og kapitalhistorik.' : ' Se kapitalhistorik og kilder.');
@@ -317,7 +320,7 @@ const dealResume = (name) => {
   const ds = allDeals.filter(d => d.name === name);
   if (!ds.length) return '';
   const d = ds[ds.length - 1];
-  return d.received
+  return d.aftale
     ? `TV-deal S${d.season} (${arkiv.seasons.find(s => s.season_number === d.season)?.year ?? ''}): kr ${Number(d.received).toLocaleString('da-DK')} for ${d.shareSold} % — ${[...new Set(ds.flatMap(x => x.investorList))].join(', ')}`
     : `Pitchede S${d.season} uden aftale`;
 };

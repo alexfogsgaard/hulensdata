@@ -24,7 +24,7 @@ function renderDealRow(d) {
       <td><span class="deal-outcome ${d.aftale ? 'has-deal' : 'no-deal'}">${d.aftale ? 'Aftale på TV' : 'Ingen aftale på TV'}</span></td>
       <td class="num${d.asked == null ? ' unknown' : ''}">${d.asked == null ? 'Ikke dokumenteret' : fmt(d.asked)}</td>
       <td class="num dim col-secondary${d.shareOffered == null ? ' unknown' : ''}">${d.shareOffered == null ? 'Ikke dokumenteret' : pct(d.shareOffered)}</td>
-      <td class="num${d.received ? ' received' : ''}">${d.aftale ? knownMoney(d.received) : 'Ikke relevant'}</td>
+      <td class="num${d.received == null ? '' : ' received'}">${d.aftale ? knownMoney(d.received) : 'Ikke relevant'}</td>
       <td class="num dim col-secondary${d.shareSold == null ? ' unknown' : ''}">${d.aftale ? knownPercent(d.shareSold) : 'Ikke relevant'}</td>
       <td class="investors-cell" title="${esc(d.investors)}">${esc(d.investorList.slice(0,2).join(', '))}${d.investorList.length > 2 ? ' +' + (d.investorList.length - 2) : ''}</td>
       <td>${esc(d.category || 'Ikke dokumenteret')}</td>
