@@ -95,6 +95,37 @@ function buildInvestorIndex(deals) {
   return { investors, latestSeason };
 }
 
+// Procentandele af samme helhed, afrundet så de summer til præcis 100.
+//
+// Almindelig afrunding pr. række gav 101 % i investortabellen (59 + 34 + 6 +
+// 1 + 1). Største-rest-metoden fordeler forskellen til de andele, der taber
+// mest ved nedrunding — så tabellen kan læses som den fordeling, den er.
+// Bruges KUN på andele af én fælles helhed, aldrig på dækningstal, hvor hver
+// procent har sin egen nævner.
+// `decimals` styrer opløsningen. Nul decimaler er nok, når grupperne er
+// store; med små grupper er én decimal nødvendig, for at en gruppe på én
+// række ikke ender med at vise 0 %.
+function percentShares(counts, decimals = 0) {
+  const scale = 100 * 10 ** decimals;
+  const total = counts.reduce((sum, value) => sum + value, 0);
+  if (!total) return counts.map(() => 0);
+  const exact = counts.map(value => value / total * scale);
+  const units = exact.map(Math.floor);
+  const order = exact
+    .map((value, index) => ({ index, rest: value - Math.floor(value) }))
+    .sort((a, b) => b.rest - a.rest || a.index - b.index);
+  let remaining = scale - units.reduce((sum, value) => sum + value, 0);
+  for (let i = 0; i < order.length && remaining > 0; i += 1, remaining -= 1) {
+    units[order[i].index] += 1;
+  }
+  return units.map(value => value / 10 ** decimals);
+}
+
+// Andel som dansk tekst med fast antal decimaler, så en kolonne flugter.
+function shareLabel(value, decimals = 0) {
+  return value.toLocaleString('da-DK', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+
 // Gennemsnit af array (ignorerer null)
 function avg(arr) {
   const valid = arr.filter(x => x != null && isFinite(x));
