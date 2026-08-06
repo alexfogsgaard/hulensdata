@@ -270,9 +270,12 @@ init().catch(error => {
 const kr = value => value.toLocaleString('da-DK', { maximumFractionDigits: 0 });
 const pct1 = value => `${value > 0 ? '+' : ''}${value.toLocaleString('da-DK', { maximumFractionDigits: 1 })} %`;
 
+// Populationen til prissammenligningen. Udeladelser afgøres af
+// valuationExclusionReason() i js/supabase.js, så hver udeladt række har en
+// navngiven årsag i stedet for at forsvinde gennem en truthy-test.
 function valuationRows(deals) {
   return deals
-    .filter(deal => deal.valBefore && deal.valAfter)
+    .filter(deal => valuationExclusionReason(deal) === null)
     .map(deal => ({
       ...deal,
       change: (deal.valAfter - deal.valBefore) / deal.valBefore * 100,

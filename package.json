@@ -9,6 +9,7 @@
     "test:data-loading": "node tools/test-data-loading.mjs",
     "prepare:data": "node tools/tryk.mjs --data-only",
     "validate:data": "node tools/validate-data.mjs",
+    "test:analysis-population": "node tools/test-analysis-population.mjs",
     "build": "node tools/tryk.mjs --from-snapshot",
     "validate:build": "node tools/validate-build.mjs",
     "check:expected-routes": "node tools/check-expected-routes.mjs",
@@ -19,6 +20,6 @@
     "test:phase-4a": "node tools/test-phase-4a.mjs",
     "verify:editorial": "node tools/validate-editorial.mjs",
     "verify:ledger-hashes": "node tools/verify-ledger-hashes.mjs",
-    "verify": "npm run check:syntax && npm run test:components && npm run check:internal-surface && npm run test:pagination && npm run test:data-loading && npm run prepare:data && npm run validate:data && npm run build && npm run validate:build && npm run check:expected-routes && npm run check:links && npm run check:seo && npm run check:a11y && npm run test:validation-guards && npm run test:phase-4a"
+    "verify": "npm run check:syntax && npm run test:components && npm run check:internal-surface && npm run test:pagination && npm run test:data-loading && npm run prepare:data && npm run validate:data && npm run test:analysis-population && npm run build && npm run validate:build && npm run check:expected-routes && npm run check:links && npm run check:seo && npm run check:a11y && npm run test:validation-guards && npm run test:phase-4a"
   }
 }

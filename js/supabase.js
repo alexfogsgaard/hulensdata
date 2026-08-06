@@ -132,15 +132,36 @@ async function loadDeals() {
       category:     row.company.category || '',
       status:       row.company.status || '',
       aftale:       row.aftale,
-      // Beregn valuations fra de rå tal
-      valBefore:    row.soeger && row.andel_tilbudt
-                      ? Math.round(row.soeger / (row.andel_tilbudt / 100))
-                      : null,
-      valAfter:     row.beloeb_modtaget && row.andel_solgt
-                      ? Math.round(row.beloeb_modtaget / (row.andel_solgt / 100))
-                      : null,
+      // Beregn valuations fra de rå tal. Fuld præcision her; afrunding hører
+      // til visningslaget, så en tidlig afrunding ikke flytter en beregning.
+      valBefore:    implicitValuation(row.soeger, row.andel_tilbudt),
+      valAfter:     implicitValuation(row.beloeb_modtaget, row.andel_solgt),
     };
   });
+}
+
+// Implicit værdiansættelse = beløb ÷ andel.
+//
+// En andel på 0 er IKKE manglende data. Det er en aftale, hvor der ikke blev
+// afgivet ejerandel, og så findes der ingen nævner at dividere med. Forskellen
+// mellem `null` (ukendt) og `0` (kendt og nul) skal afgøres eksplicit — en
+// truthy-test slår de to sammen og udelader rækken i stilhed.
+function implicitValuation(amount, sharePercent) {
+  if (amount == null || sharePercent == null) return null;   // ukendt
+  if (sharePercent === 0) return null;                       // ingen nævner
+  return amount / (sharePercent / 100);
+}
+
+// Hvorfor en aftale ikke kan indgå i en sammenligning af implicitte priser.
+// Returnerer null, når rækken kan indgå. Enhver udeladelse skal kunne
+// navngives; ingen række må forsvinde som biprodukt af typekonvertering.
+function valuationExclusionReason(deal) {
+  if (!deal.aftale) return 'ingen aftale i udsendelsen';
+  if (deal.asked == null || deal.shareOffered == null) return 'ufuldstændigt udspil';
+  if (deal.received == null || deal.shareSold == null) return 'ufuldstændige aftalevilkår';
+  if (deal.shareOffered === 0) return 'tilbudt andel er 0 %';
+  if (deal.shareSold === 0) return 'afgivet andel er 0 %';
+  return null;
 }
 
 // ─── Arkivet: efterlivs-events + kilder (fodnoter) ───

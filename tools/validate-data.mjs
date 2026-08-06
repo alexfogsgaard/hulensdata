@@ -171,6 +171,12 @@ for (const deal of deals) {
   if (deal.aftale === false && hasAmount) report.blocker('DEAL_OUTCOME', 'Pitch uden TV-aftale har et modtaget beløb', context);
   if (deal.aftale && embeddedInvestors.length === 0) report.blocker('DEAL_WITHOUT_INVESTOR', 'Lukket TV-aftale har ingen investorer', context);
   if (!deal.aftale && embeddedInvestors.length > 0) report.blocker('NO_DEAL_WITH_INVESTOR', 'Pitch uden aftale har investorer', context);
+  // En aftale uden afgivet ejerandel er ikke ugyldig, men den kan ikke indgå i
+  // en prissammenligning, og strukturen bag den er udokumenteret. Foreløbig
+  // WARNING; kan blive blocker, når `deal_structure` findes (bundles med B4).
+  if (deal.aftale && deal.andel_solgt === 0) {
+    report.warning('DEAL_ZERO_EQUITY', 'Aftale i udsendelsen uden afgivet ejerandel — struktur udokumenteret', context);
+  }
 }
 
 const membershipPairs = new Set();
