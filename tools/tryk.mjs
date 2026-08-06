@@ -293,7 +293,7 @@ for (const s of arkiv.seasons) {
       partOfSeries: { '@type': 'TVSeries', name: 'Løvens Hule' }, url: HOST + sti },
     { '@context': 'https://schema.org', ...brodkrumme(`Sæson ${n}`, sti) },
   ];
-  skriv(sti.slice(1), side({ sti, titel: `Løvens Hule sæson ${n} (${s.year}): alle deals og investeringer | Hulens Data`,
+  skriv(sti.slice(1), side({ sti, titel: `Løvens Hule sæson ${n} (${s.year}): alle pitches og aftaler i udsendelsen | Hulens Data`,
     beskrivelse: `Sæson ${n} af Løvens Hule (${s.year}): ${sd.length} registrerede pitches, ${lukket.length} TV-aftaler og kr ${Number(sum).toLocaleString('da-DK')} i registreret TV-beløb.`, jsonld, krop, aktiv: 'seasons' }));
   stier.push(sti);
 }

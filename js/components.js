@@ -101,15 +101,16 @@ function renderInvestorProfile(p, latestSeason) {
           <div><dt>Panelperiode</dt><dd class="num">${span}</dd></div>
           <div><dt>Pitches i panelperiodens datasæt</dt><dd class="num">${p.panelPitchCount}</dd></div>
           <div><dt>Registrerede TV-aftaler</dt><dd class="num">${m.deals}</dd></div>
-          <div><dt>Registreret TV-beløb</dt><dd class="num">${fmt(m.received)}</dd></div>
-          <div><dt>Gennemsnitlig registreret andel</dt><dd class="num ${m.avgShare == null ? 'unknown' : ''}">${m.avgShare == null ? 'Ikke dokumenteret' : pct(Number(m.avgShare.toFixed(1)))}</dd></div>
-          <div><dt>Typisk registreret TV-beløb</dt><dd class="num ${p.medianDeal == null ? 'unknown' : ''}">${knownMoney(p.medianDeal)}</dd></div>
+          <div><dt>Samlet TV-beløb i investorens aftaler</dt><dd class="num">${fmt(m.received)}</dd></div>
+          <div><dt>Gennemsnitlig andel i aftalerne</dt><dd class="num ${m.avgShare == null ? 'unknown' : ''}">${m.avgShare == null ? 'Ikke dokumenteret' : pct(Number(m.avgShare.toFixed(1)))}</dd></div>
+          <div><dt>Typisk beløb i aftalerne</dt><dd class="num ${p.medianDeal == null ? 'unknown' : ''}">${knownMoney(p.medianDeal)}</dd></div>
         </dl>
+        <p class="context-note">Beløbet er summen af de fulde aftaler, investoren deltog i. Arkivet kender endnu ikke fordelingen mellem løverne.</p>
         <p class="context-note">Pitchtallet er summen af registrerede pitches i investorens panelsæsoner. Datasættet viser ikke, hvilke enkelte pitches investoren personligt overværede, og sæson 1–4 har ufuldstændig pitchdækning.</p>
       </section>
       <section class="profile-section" id="saesoner">
-        <div class="section-heading"><span class="section-kicker">02 · Sæsoner</span><h2>Registreret TV-beløb pr. sæson</h2><p>Søjler uden højde betyder, at der ikke er en aftale knyttet til investoren i sæsonen — ikke nødvendigvis at investoren var fraværende.</p></div>
-        <div class="strip-bars profile-strip season-strip" aria-label="Registreret TV-beløb pr. sæson">${bars}</div>
+        <div class="section-heading"><span class="section-kicker">02 · Sæsoner</span><h2>Samlet TV-beløb i aftalerne pr. sæson</h2><p>Søjler uden højde betyder, at der ikke er en aftale knyttet til investoren i sæsonen — ikke nødvendigvis at investoren var fraværende.</p></div>
+        <div class="strip-bars profile-strip season-strip" aria-label="Samlet TV-beløb i aftalerne pr. sæson">${bars}</div>
       </section>
       <section class="profile-section" id="aftaler">
         <div class="section-heading"><span class="section-kicker">03 · TV-aftaler</span><h2>${p.dealList.length} registrerede aftaler</h2><p>Alle beløb og andele er de registrerede vilkår fra udsendelsen. Ukendte værdier markeres eksplicit.</p></div>
@@ -302,7 +303,7 @@ function renderInvestorCard(m, latestSeason) {
       <span class="entity-card-main">
         <span class="entity-card-kicker">${isActive ? `Aktiv investor · sæson ${latestSeason}` : m.status === 'gaest' ? 'Gæsteinvestor' : 'Tidligere investor'}</span>
         <strong>${esc(m.name)}</strong>
-        <span class="entity-card-summary">${m.deals} registrerede TV-aftaler · ${fmt(m.received)} i registreret TV-beløb</span>
+        <span class="entity-card-summary">${m.deals} registrerede TV-aftaler · ${fmt(m.received)} i aftalerne tilsammen</span>
       </span>
       <span class="entity-card-meta"><span>Panelperiode ${span}</span><span>${m.largest ? `Største registrerede aftale: ${esc(m.largest.name)} · ${fmt(m.largest.received)}` : 'Ingen TV-aftale registreret'}</span></span>
       <span class="entity-card-action" aria-hidden="true">Se investor →</span>
